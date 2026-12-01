@@ -114,14 +114,16 @@ namespace Doomer.Tests
         }
 
         [Fact]
-        public void PlayCount_GoesUpEachPlayAndFollowsRenames()
+        public void PlayCount_DoesNotChangeWhenPlayedAndFollowsRenames()
         {
             var library = new LibraryService(FilePath);
             Assert.Equal(0, library.GetPlayCount("Sigil"));
 
             library.MarkPlayed("Sigil", new DateTime(2026, 10, 1));
-            library.MarkPlayed("sigil", new DateTime(2026, 10, 2));
-            library.MarkPlayed("SIGIL", new DateTime(2026, 10, 3));
+            Assert.Equal(0, new LibraryService(FilePath).GetPlayCount("Sigil"));
+
+            library.SetPlayCount("sigil", 3);
+            library.MarkPlayed("SIGIL", new DateTime(2026, 10, 2));
             library.Rename("Sigil", "Sigil II");
 
             var reloaded = new LibraryService(FilePath);
@@ -143,11 +145,11 @@ namespace Doomer.Tests
 
             library.MarkPlayed("Sigil", new DateTime(2026, 10, 2));
 
-            Assert.Equal(2, new LibraryService(FilePath).GetPlayCount("Sigil"));
+            Assert.Equal(1, new LibraryService(FilePath).GetPlayCount("Sigil"));
         }
 
         [Fact]
-        public void SetPlayCount_ReplacesTheCountAndPlaysAddToIt()
+        public void SetPlayCount_ReplacesTheCountAndPlaysLeaveItAlone()
         {
             var library = new LibraryService(FilePath);
             library.MarkPlayed("Sunlust", new DateTime(2026, 10, 1));
@@ -155,7 +157,7 @@ namespace Doomer.Tests
             library.SetPlayCount("sunlust", 4);
             library.MarkPlayed("Sunlust", new DateTime(2026, 10, 2));
 
-            Assert.Equal(5, new LibraryService(FilePath).GetPlayCount("Sunlust"));
+            Assert.Equal(4, new LibraryService(FilePath).GetPlayCount("Sunlust"));
 
             library.SetPlayCount("Sunlust", 0);
 

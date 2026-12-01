@@ -1006,9 +1006,6 @@ namespace Doomer
             {
             }
 
-            // Its play count may have just shown up or gone up.
-            flowLayoutPanel1.Controls[name]?.Invalidate();
-
             if (_library.SortOrder == WadSortOrder.LastPlayed)
                 ApplyOrder();
 

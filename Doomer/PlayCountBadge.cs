@@ -3,8 +3,8 @@ using System.Drawing.Drawing2D;
 namespace Doomer
 {
     // How many times a WAD was played, as "×3" on a small pill in its button's top-right corner. It stays on a WAD
-    // played more than once, and on the rest shows up only while the mouse is over the button. Clicking it lets
-    // the user enter the count, such as for the times played before Doomer counted them.
+    // played more than once, and on the rest shows up only while the mouse is over the button. Launching the game
+    // doesn't change it: clicking it is how the user enters the count.
     internal sealed class PlayCountBadge(Button button, Func<int> playCount) : CornerIcon(button, Corner.TopRight)
     {
         private const int Padding = 5;

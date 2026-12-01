@@ -73,7 +73,8 @@ namespace Doomer.Services
 
         public DateTime? GetLastPlayed(string name) => _lastPlayed.TryGetValue(name, out var when) ? when : null;
 
-        // A WAD played before the count was kept counts as played once.
+        // A WAD played back when launching it added to the count, but before the count was kept, counts as
+        // played once.
         public int GetPlayCount(string name) =>
             _playCount.TryGetValue(name, out var count) ? count : _lastPlayed.ContainsKey(name) ? 1 : 0;
 
@@ -116,14 +117,16 @@ namespace Doomer.Services
             Save();
         }
 
+        // Only records when it was played: the play count is left for the user to set by hand. The count it has
+        // now is kept as it is, so a WAD never played doesn't start showing as played once.
         public void MarkPlayed(string name, DateTime when)
         {
-            _playCount[name] = GetPlayCount(name) + 1;
+            _playCount.TryAdd(name, GetPlayCount(name));
             _lastPlayed[name] = when;
             Save();
         }
 
-        // For when the user enters it by hand, such as for the times played before Doomer counted them.
+        // The only way the count changes: the user enters it by hand.
         public void SetPlayCount(string name, int count)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(count);

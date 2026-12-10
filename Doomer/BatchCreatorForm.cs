@@ -11,7 +11,7 @@ namespace Doomer
 
         private readonly PortsSettings _ports = AppConfiguration.Ports;
         private readonly FoldersSettings _folders = AppConfiguration.Folders;
-        // The IWADs set up in the settings, listed first and by name.
+        // The four games' IWADs, the only ones listed, each at the path set up in the settings.
         private readonly List<NamedIWad> _namedIWads = IWadService.Configured(AppConfiguration.IWads);
         private readonly string? _editingFilePath;
 
@@ -85,34 +85,13 @@ namespace Doomer
             _baseTops = Controls.Cast<Control>().ToDictionary(c => c, c => c.Top);
 
             UpdateListsLayout();
-            _ = LoadIWadsAsync();
+            ListIWads();
         }
 
-        // Lists the IWADs set up in the settings by name, then the ones the other batches use and the ones in the
-        // WADs folder. It reads every batch and WAD header, so it runs in the background; the box can be typed in meanwhile.
-        private async Task LoadIWadsAsync()
+        // Lists the four games' IWADs by name. Any other IWAD can still be typed or picked with Browse.
+        private void ListIWads()
         {
-            var batches = _folders.Batches;
-            var pluginsFolder = _ports.GZDoom.Plugins;
-            var wadsLocation = _folders.Wads.Path;
-            List<string> iwads;
-
-            try
-            {
-                iwads = await Task.Run(() => IWadService.ExceptNamed(IWadService.Merge([
-                    .. IWadService.FindUsedIWads(batches.Path, batches.Extension, pluginsFolder),
-                    .. IWadService.FindIWadFiles(wadsLocation)]), _namedIWads));
-            }
-            catch (Exception)
-            {
-                // They're only suggestions; a folder that can't be read just leaves the named ones.
-                iwads = [];
-            }
-
-            if (IsDisposed)
-                return;
-
-            object[] items = [.. _namedIWads, .. iwads];
+            object[] items = [.. _namedIWads];
             cmbIWad.Items.AddRange(items);
 
             // Full paths are long, so the list widens to show them whole.
@@ -546,16 +525,25 @@ namespace Doomer
             SetItems(lstExtraFiles, ArchiveService.FindExtraFiles(files, wad));
             SwitchToGZDoomIfNeeded();
 
-            // An edited batch keeps its name; it can still be renamed by hand.
-            if (_editingFilePath is null)
+            // A new batch is named after the folder unless the user already typed a name for it (e.g. the folder
+            // "DBP47 Dreamcatcher Apparatus" for the batch "Dreamcatcher Apparatus"). A name filled in by an
+            // earlier import is replaced too. An edited batch keeps its name; it can still be renamed by hand.
+            var fileName = txtFileName.Text.Trim();
+            if (_editingFilePath is null && (fileName.Length == 0 || fileName == _fileNameFromArchive))
+            {
                 txtFileName.Text = folderName;
+                _fileNameFromArchive = folderName;
+            }
         }
 
-        // Lets the user keep the name taken from the archive or type another one, until it's valid.
+        // The name the last import filled in, so a later one can tell it from a name the user typed.
+        private string? _fileNameFromArchive;
+
+        // Lets the user keep the folder name taken from the archive or type another one, until it's valid.
         // Returns null if they cancel.
         private string? AskForWadName(string suggestion)
         {
-            var prompt = _editingFilePath is not null ? Strings.AskFolderName : Strings.AskFolderAndBatchName;
+            var prompt = Strings.AskFolderName;
             var name = suggestion;
 
             while (true)

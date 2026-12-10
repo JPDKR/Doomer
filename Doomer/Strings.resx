@@ -296,9 +296,6 @@ Fix it in Settings first.</value>
   <data name="AskFolderName" xml:space="preserve">
     <value>Name of the WAD's folder:</value>
   </data>
-  <data name="AskFolderAndBatchName" xml:space="preserve">
-    <value>Name of the WAD's folder and batch file:</value>
-  </data>
   <data name="NoWadInArchive" xml:space="preserve">
     <value>The archive was extracted to:
 {0}

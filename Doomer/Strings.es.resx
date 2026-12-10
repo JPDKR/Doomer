@@ -296,9 +296,6 @@ Corrígela primero en Configuración.</value>
   <data name="AskFolderName" xml:space="preserve">
     <value>Nombre de la carpeta del WAD:</value>
   </data>
-  <data name="AskFolderAndBatchName" xml:space="preserve">
-    <value>Nombre de la carpeta del WAD y del batch:</value>
-  </data>
   <data name="NoWadInArchive" xml:space="preserve">
     <value>El archivo se extrajo en:
 {0}

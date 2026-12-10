@@ -325,6 +325,7 @@ namespace Doomer
             var check = new CompletedCheck(boton, () => _library.IsCompleted(boton.Name));
             var wiki = new WikiIcon(boton, () => _wikiPages.Contains(entry.File));
             var playCount = new PlayCountBadge(boton, () => _library.GetPlayCount(boton.Name));
+            playCount.RightClicked += () => ChangePlayCount(boton, _ => 0);
             boton.Click += (s, e) =>
             {
                 if (star.Pressed)
@@ -334,7 +335,7 @@ namespace Doomer
                 else if (wiki.Pressed)
                     OpenWikiPage(entry.File);
                 else if (playCount.Pressed)
-                    SetPlayCount(boton);
+                    ChangePlayCount(boton, count => Math.Min(count + 1, MaxPlayCount));
                 else if (!star.WentDownOnIcon && !check.WentDownOnIcon && !wiki.WentDownOnIcon && !playCount.WentDownOnIcon)
                     Boton_Click(s!, e);
             };
@@ -469,6 +470,14 @@ namespace Doomer
                 MessageBox.Show(string.Format(Strings.PlayCountInvalid, MaxPlayCount), Strings.PlayCountTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
+            TrySaveLibrary(() => _library.SetPlayCount(boton.Name, count));
+            boton.Invalidate();
+        }
+
+        // What clicking the count does: one more with the left button, back to 0 with the right one.
+        private void ChangePlayCount(Button boton, Func<int, int> change)
+        {
+            var count = change(_library.GetPlayCount(boton.Name));
             TrySaveLibrary(() => _library.SetPlayCount(boton.Name, count));
             boton.Invalidate();
         }
@@ -976,6 +985,31 @@ namespace Doomer
                 // The notice was about this game, which isn't running anymore.
                 if (!IsDisposed && lblStatus.Text == alreadyRunning)
                     ApplyFilter();
+            }
+        }
+
+        // Whether the WAD list's layout is held while the window is minimized.
+        private bool _layoutHeldWhileMinimized;
+
+        // Minimized, the list shrinks to nothing and would stack every WAD in a column of its own, leaving a
+        // scroll range far taller than the list once the window comes back (blank below the last WAD). So its
+        // layout is held while minimized, and redone at the real size once it's restored or maximized.
+        protected override void OnResize(EventArgs e)
+        {
+            var minimized = WindowState == FormWindowState.Minimized;
+            if (minimized && !_layoutHeldWhileMinimized)
+            {
+                _layoutHeldWhileMinimized = true;
+                flowLayoutPanel1.SuspendLayout();
+            }
+
+            // Docks the list to the window's new size, so it's laid out at that size once it's resumed.
+            base.OnResize(e);
+
+            if (!minimized && _layoutHeldWhileMinimized)
+            {
+                _layoutHeldWhileMinimized = false;
+                flowLayoutPanel1.ResumeLayout(true);
             }
         }
 

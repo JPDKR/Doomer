@@ -56,7 +56,8 @@ The app reads its settings from `%AppData%\Doomer\appsettings.json`, which is cr
 * **Folders.Images**: where the button icons live, and their extension.
 
   Extensions can be written with or without the dot (`bat` is saved as `.bat`). Settings won't save an empty or invalid one, and if the file has one, the default (`.bat` or `.png`) is used instead.
-* **Folders.Wads**: where your WADs live. Archives opened with **From archive...** are extracted here, a WAD picked from somewhere else is moved here when its batch is saved, and the IWAD list looks here for IWADs.
+* **Folders.Wads**: where your WADs live. Archives opened with **From archive...** are extracted here, and a WAD picked from somewhere else is moved here when its batch is saved.
+* **IWads**: where each game's IWAD is (`Doom`, `Doom2`, `Tnt`, `Plutonia`), e.g. `D:\DSDA\DOOM2.WAD`. The IWAD list of a new batch offers these four; one left empty is offered by its file name (`doom2.wad`), which the source port looks for in its own folders.
 * **Interface.Language**: the app's language — `en` (English) or `es` (Español). Leave it empty to follow Windows' language (English if Windows uses one the app isn't translated to).
 * **Interface.Icons**: size and spacing of the buttons in the main window.
 
@@ -99,7 +100,7 @@ Whenever you download a new WAD and want a launcher for it, use **Add Batch File
 
 * <ins>File Name</ins>: the name the batch file (and its button) will use. Its icon is the image with that same name in `Folders.Images.Path`, which the Image field below saves for you.
 * <ins>Source Port</ins>: **GZDoom** or **DSDA Doom**. It picks which executable from your settings the batch launches, and how the command is written.
-* <ins>IWAD</ins>: the path to the IWAD your WAD was made from. The `.wad` extension is optional — it's added automatically if you leave it out. For example, if your IWADs are under `D:\GZDoom\wads\doom2.wad`, enter `wads/doom2`. The list offers the IWADs your other batches already use, with the same path they have (e.g. `D:\DSDA\doom.wad`), plus any IWAD found in the WADs folder — or type a path.
+* <ins>IWAD</ins>: the path to the IWAD your WAD was made from. The `.wad` extension is optional — it's added automatically if you leave it out. For example, if your IWADs are under `D:\GZDoom\wads\doom2.wad`, enter `wads/doom2`. The list always offers the four games' IWADs (DOOM, Doom II, TNT and The Plutonia Experiment), each at the path set for it in Settings, or by its file name if none is set — or type any other path.
 * <ins>WAD</ins>: the path to the WAD itself, same rule — with or without `.wad`. Other extensions source ports load (e.g. `.pk3`, `.zip`, `.deh`) are kept as-is; a dot in the name alone isn't taken for one, so `wads/eviternity.v1.1` becomes `wads/eviternity.v1.1.wad`. For the Ancient Aliens WAD at `D:\GZDoom\wads\Ancient Aliens\aaliens.wad`, enter `wads/Ancient Aliens/aaliens`.
 * <ins>Extra files (optional)</ins>: other files loaded right after the WAD, such as `.deh`/`.bex` patches or a music WAD. Add them with **Add...** or by dropping them from Explorer onto the list, and take them out with **Remove** (or the Delete key).
 * <ins>Plugins (optional, GZDoom only)</ins>: extra files you want loaded alongside the WAD (e.g. SmoothDoom, Corruption Cards, IDClever), as many as you like. **Add...** lists the `.wad`/`.pk3`/`.pk7`/`.zip`/`.deh`/`.bex` files in the `Ports.GZDoom.Plugins` folder (relative to your GZDoom install) that the batch doesn't have yet; **Remove** (or the Delete key) takes them out. They're loaded last, in the order they're listed. If a plugin isn't in the folder when you save, you'll be asked to confirm.
@@ -133,7 +134,7 @@ dotnet build
 dotnet test
 ```
 
-`Doomer.Tests` covers the services in `Doomer/Services`: building and parsing batch commands (including `%`, hand-written batches and their encoding), launching batches (a real hidden cmd run on a path with accents and `%`), moving WADs and undoing a failed save, extracting archives, finding IWADs and plugins, icons and image downloads (against a local HTTP server), favorites, play history and play counts, and the update check (including the installer's SHA-256). It also checks that every translation has all the strings.
+`Doomer.Tests` covers the services in `Doomer/Services`: building and parsing batch commands (including `%`, hand-written batches and their encoding), launching batches (a real hidden cmd run on a path with accents and `%`), moving WADs and undoing a failed save, extracting archives, the IWAD list, finding plugins, icons and image downloads (against a local HTTP server), favorites, play history and play counts, and the update check (including the installer's SHA-256). It also checks that every translation has all the strings.
 
 ## Creating an installer
 

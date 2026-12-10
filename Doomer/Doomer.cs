@@ -325,6 +325,7 @@ namespace Doomer
             var check = new CompletedCheck(boton, () => _library.IsCompleted(boton.Name));
             var wiki = new WikiIcon(boton, () => _wikiPages.Contains(entry.File));
             var playCount = new PlayCountBadge(boton, () => _library.GetPlayCount(boton.Name));
+            playCount.RightClicked += () => ChangePlayCount(boton, _ => 0);
             boton.Click += (s, e) =>
             {
                 if (star.Pressed)
@@ -334,7 +335,7 @@ namespace Doomer
                 else if (wiki.Pressed)
                     OpenWikiPage(entry.File);
                 else if (playCount.Pressed)
-                    SetPlayCount(boton);
+                    ChangePlayCount(boton, count => Math.Min(count + 1, MaxPlayCount));
                 else if (!star.WentDownOnIcon && !check.WentDownOnIcon && !wiki.WentDownOnIcon && !playCount.WentDownOnIcon)
                     Boton_Click(s!, e);
             };
@@ -469,6 +470,14 @@ namespace Doomer
                 MessageBox.Show(string.Format(Strings.PlayCountInvalid, MaxPlayCount), Strings.PlayCountTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
+            TrySaveLibrary(() => _library.SetPlayCount(boton.Name, count));
+            boton.Invalidate();
+        }
+
+        // What clicking the count does: one more with the left button, back to 0 with the right one.
+        private void ChangePlayCount(Button boton, Func<int, int> change)
+        {
+            var count = change(_library.GetPlayCount(boton.Name));
             TrySaveLibrary(() => _library.SetPlayCount(boton.Name, count));
             boton.Invalidate();
         }

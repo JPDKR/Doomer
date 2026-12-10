@@ -525,16 +525,25 @@ namespace Doomer
             SetItems(lstExtraFiles, ArchiveService.FindExtraFiles(files, wad));
             SwitchToGZDoomIfNeeded();
 
-            // An edited batch keeps its name; it can still be renamed by hand.
-            if (_editingFilePath is null)
+            // A new batch is named after the folder unless the user already typed a name for it (e.g. the folder
+            // "DBP47 Dreamcatcher Apparatus" for the batch "Dreamcatcher Apparatus"). A name filled in by an
+            // earlier import is replaced too. An edited batch keeps its name; it can still be renamed by hand.
+            var fileName = txtFileName.Text.Trim();
+            if (_editingFilePath is null && (fileName.Length == 0 || fileName == _fileNameFromArchive))
+            {
                 txtFileName.Text = folderName;
+                _fileNameFromArchive = folderName;
+            }
         }
 
-        // Lets the user keep the name taken from the archive or type another one, until it's valid.
+        // The name the last import filled in, so a later one can tell it from a name the user typed.
+        private string? _fileNameFromArchive;
+
+        // Lets the user keep the folder name taken from the archive or type another one, until it's valid.
         // Returns null if they cancel.
         private string? AskForWadName(string suggestion)
         {
-            var prompt = _editingFilePath is not null ? Strings.AskFolderName : Strings.AskFolderAndBatchName;
+            var prompt = Strings.AskFolderName;
             var name = suggestion;
 
             while (true)

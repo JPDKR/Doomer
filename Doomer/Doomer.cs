@@ -988,6 +988,31 @@ namespace Doomer
             }
         }
 
+        // Whether the WAD list's layout is held while the window is minimized.
+        private bool _layoutHeldWhileMinimized;
+
+        // Minimized, the list shrinks to nothing and would stack every WAD in a column of its own, leaving a
+        // scroll range far taller than the list once the window comes back (blank below the last WAD). So its
+        // layout is held while minimized, and redone at the real size once it's restored or maximized.
+        protected override void OnResize(EventArgs e)
+        {
+            var minimized = WindowState == FormWindowState.Minimized;
+            if (minimized && !_layoutHeldWhileMinimized)
+            {
+                _layoutHeldWhileMinimized = true;
+                flowLayoutPanel1.SuspendLayout();
+            }
+
+            // Docks the list to the window's new size, so it's laid out at that size once it's resumed.
+            base.OnResize(e);
+
+            if (!minimized && _layoutHeldWhileMinimized)
+            {
+                _layoutHeldWhileMinimized = false;
+                flowLayoutPanel1.ResumeLayout(true);
+            }
+        }
+
         // Brings the window back as it was before a game minimized it, unless the user already did.
         private void RestoreAfterGame()
         {

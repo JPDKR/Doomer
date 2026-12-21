@@ -62,6 +62,12 @@ Update now?</value>
   <data name="UpdateSkipButton" xml:space="preserve">
     <value>Skip this version</value>
   </data>
+  <data name="UpdateIndicator" xml:space="preserve">
+    <value>↑ v{0} available</value>
+  </data>
+  <data name="UpdateIndicatorTooltip" xml:space="preserve">
+    <value>You have v{1}. Click to update to v{0}.</value>
+  </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Downloading Doomer {0}...</value>
   </data>

@@ -31,6 +31,10 @@ namespace Doomer
         private bool _minimizedForGame;
         private FormWindowState _stateBeforeGame;
 
+        // A newer version the user didn't install when asked; the status bar's version offers it until then.
+        private UpdateInfo? _pendingUpdate;
+        private bool _installingUpdate;
+
         public Doomer()
         {
             InitializeComponent();
@@ -38,6 +42,9 @@ namespace Doomer
             components?.Add(_wadTooltip);
             ApplyTexts();
             lblVersion.Text = $"v{UpdateService.CurrentVersion}";
+            lblVersion.Click += lblVersion_Click;
+            lblVersion.MouseEnter += lblVersion_MouseEnter;
+            lblVersion.MouseLeave += lblVersion_MouseLeave;
             LoadConfiguration();
             ApplyDarkTheme();
             EnableArchiveDrop(this);
@@ -115,24 +122,19 @@ namespace Doomer
         private async Task CheckForUpdateAsync()
         {
             var update = await UpdateService.CheckForUpdateAsync();
-            if (update is null || UpdateService.IsSkipped(update, UpdateService.GetSkippedVersion(AppConfiguration.SkippedUpdateFilePath)))
+            if (update is null)
                 return;
 
-            // MessageBox can't name its buttons, so this uses Windows' task dialog for the third choice.
-            var updateButton = new TaskDialogButton(Strings.UpdateNowButton);
-            var skipButton = new TaskDialogButton(Strings.UpdateSkipButton);
-            var page = new TaskDialogPage
-            {
-                Caption = Strings.UpdateAvailableTitle,
-                Text = string.Format(Strings.UpdateAvailableMessage, update.Version, UpdateService.CurrentVersion),
-                Icon = TaskDialogIcon.Information,
-                Buttons = { updateButton, new TaskDialogButton(Strings.UpdateLaterButton), skipButton },
-                DefaultButton = updateButton
-            };
+            // Whatever the answer, the version in the status bar offers the update until it's installed.
+            // Skipping a version only stops the dialog from asking again.
+            ShowPendingUpdate(update);
 
-            var answer = TaskDialog.ShowDialog(this, page);
+            if (UpdateService.IsSkipped(update, UpdateService.GetSkippedVersion(AppConfiguration.SkippedUpdateFilePath)))
+                return;
 
-            if (answer == skipButton)
+            var answer = AskToUpdate(update, offerSkip: true);
+
+            if (answer == UpdateAnswer.Skip)
             {
                 // If it can't be saved, the worst case is being asked again on the next start.
                 try
@@ -144,9 +146,68 @@ namespace Doomer
                 }
             }
 
-            if (answer != updateButton)
+            if (answer == UpdateAnswer.Update)
+                await InstallUpdateAsync(update);
+        }
+
+        private enum UpdateAnswer { Update, Later, Skip }
+
+        private UpdateAnswer AskToUpdate(UpdateInfo update, bool offerSkip)
+        {
+            // MessageBox can't name its buttons, so this uses Windows' task dialog for the third choice.
+            var updateButton = new TaskDialogButton(Strings.UpdateNowButton);
+            var skipButton = new TaskDialogButton(Strings.UpdateSkipButton);
+            var page = new TaskDialogPage
+            {
+                Caption = Strings.UpdateAvailableTitle,
+                Text = string.Format(Strings.UpdateAvailableMessage, update.Version, UpdateService.CurrentVersion),
+                Icon = TaskDialogIcon.Information,
+                Buttons = { updateButton, new TaskDialogButton(Strings.UpdateLaterButton) },
+                DefaultButton = updateButton
+            };
+
+            if (offerSkip)
+                page.Buttons.Add(skipButton);
+
+            var answer = TaskDialog.ShowDialog(this, page);
+            return answer == updateButton ? UpdateAnswer.Update
+                : answer == skipButton ? UpdateAnswer.Skip
+                : UpdateAnswer.Later;
+        }
+
+        private void ShowPendingUpdate(UpdateInfo update)
+        {
+            _pendingUpdate = update;
+            lblVersion.Text = string.Format(Strings.UpdateIndicator, update.Version);
+            lblVersion.ToolTipText = string.Format(Strings.UpdateIndicatorTooltip, update.Version, UpdateService.CurrentVersion);
+            lblVersion.Tag = Theme.UpdateAvailable;
+            statusStrip1.ShowItemToolTips = true;
+        }
+
+        private async void lblVersion_Click(object? sender, EventArgs e)
+        {
+            if (_pendingUpdate is not { } update || _installingUpdate)
                 return;
 
+            if (AskToUpdate(update, offerSkip: false) == UpdateAnswer.Update)
+                await InstallUpdateAsync(update);
+        }
+
+        // The hand shows the version can be clicked, but only while it offers an update.
+        private void lblVersion_MouseEnter(object? sender, EventArgs e)
+        {
+            if (_pendingUpdate is not null)
+                statusStrip1.Cursor = Cursors.Hand;
+        }
+
+        private void lblVersion_MouseLeave(object? sender, EventArgs e) => statusStrip1.Cursor = Cursors.Default;
+
+        private async Task InstallUpdateAsync(UpdateInfo update)
+        {
+            if (_installingUpdate)
+                return;
+
+            _installingUpdate = true;
             var previousStatus = lblStatus.Text;
             try
             {
@@ -163,6 +224,10 @@ namespace Doomer
                 lblStatus.Text = previousStatus;
                 MessageBox.Show(string.Format(Strings.UpdateFailedMessage, ex.Message), Strings.UpdateFailedTitle,
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally
+            {
+                _installingUpdate = false;
             }
         }
 

@@ -35,6 +35,13 @@ namespace Doomer
         private UpdateInfo? _pendingUpdate;
         private bool _installingUpdate;
 
+        // Whether the focused WAD shows its ring: only once the keyboard is used, and not after a click, like
+        // Windows' own focus cues.
+        private bool _showFocusRing;
+
+        // The WAD the keyboard was on, so coming back from the search box lands there again.
+        private string? _lastFocusedWad;
+
         public Doomer()
         {
             InitializeComponent();
@@ -95,10 +102,13 @@ namespace Doomer
         private void ApplyTexts()
         {
             addBatchFileToolStripMenuItem.Text = Strings.MenuAddBatch;
+            addBatchFileToolStripMenuItem.ToolTipText = $"{Strings.MenuAddBatch} (Ctrl+N)";
             refreshListToolStripMenuItem.Text = Strings.MenuRefresh;
-            settingsToolStripMenuItem.ToolTipText = Strings.MenuSettings;
+            refreshListToolStripMenuItem.ToolTipText = $"{Strings.MenuRefresh} (F5)";
+            settingsToolStripMenuItem.ToolTipText = $"{Strings.MenuSettings} (Ctrl+,)";
             settingsToolStripMenuItem.AccessibleName = Strings.MenuSettings;
             txtSearch.TextBox.PlaceholderText = Strings.SearchPlaceholder;
+            txtSearch.ToolTipText = $"{Strings.SearchPlaceholder} (Ctrl+F)";
             clearSearchToolStripMenuItem.ToolTipText = Strings.ClearSearch;
             clearSearchToolStripMenuItem.AccessibleName = Strings.ClearSearch;
             lblLoading.Text = Strings.LoadingWads;
@@ -116,6 +126,11 @@ namespace Doomer
             _ = Task.Run(() => TempFileService.DeleteLeftovers(Path.GetTempPath(), TimeSpan.FromDays(1), DateTime.UtcNow));
 
             await LoadButtonsBatchAsync();
+
+            // So the arrows and Enter work from the start, unless the search was already being typed in.
+            if (!txtSearch.Focused)
+                FocusWads();
+
             await CheckForUpdateAsync();
         }
 
@@ -179,12 +194,14 @@ namespace Doomer
         {
             _pendingUpdate = update;
             lblVersion.Text = string.Format(Strings.UpdateIndicator, update.Version);
-            lblVersion.ToolTipText = string.Format(Strings.UpdateIndicatorTooltip, update.Version, UpdateService.CurrentVersion);
+            lblVersion.ToolTipText = string.Format(Strings.UpdateIndicatorTooltip, update.Version, UpdateService.CurrentVersion) + " (Ctrl+U)";
             lblVersion.Tag = Theme.UpdateAvailable;
             statusStrip1.ShowItemToolTips = true;
         }
 
-        private async void lblVersion_Click(object? sender, EventArgs e)
+        private void lblVersion_Click(object? sender, EventArgs e) => OfferPendingUpdate();
+
+        private async void OfferPendingUpdate()
         {
             if (_pendingUpdate is not { } update || _installingUpdate)
                 return;
@@ -323,6 +340,8 @@ namespace Doomer
 
         private void ShowButtons(List<WadEntry> entries)
         {
+            // The list is rebuilt after a change (an edit, a refresh...), and the keyboard should stay on the same WAD.
+            var focusedWad = FocusedWad()?.Name;
             flowLayoutPanel1.SuspendLayout();
 
             // A copy, since disposing a button takes it out of the collection and would skip the next one.
@@ -346,6 +365,9 @@ namespace Doomer
 
             flowLayoutPanel1.ResumeLayout();
             loadingPanel.Visible = false;
+
+            if (focusedWad is not null)
+                FocusWad(VisibleWads().FirstOrDefault(b => b.Name == focusedWad) ?? VisibleWads().FirstOrDefault());
         }
 
         private Button CreateWadButton(WadEntry entry)
@@ -356,6 +378,8 @@ namespace Doomer
                 Height = _iconsSettings.Height + 10,
                 Tag = entry.File,
                 Name = entry.Name,
+                // A button showing only its image has no text for a screen reader to say.
+                AccessibleName = entry.Name,
                 Margin = new Padding(_iconsSettings.Padding),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = Theme.Input,
@@ -378,15 +402,24 @@ namespace Doomer
                 boton.Font = _wadButtonFont;
             }
 
-            // A completed WAD is shaded, under the corner icons since they paint after it.
+            // A completed WAD is shaded, and the one with the keyboard focus gets a ring that the flat style's
+            // dotted line can't give it over an image. Both go under the corner icons, since they paint after.
             boton.Paint += (s, e) =>
             {
-                if (!_library.IsCompleted(boton.Name))
-                    return;
+                if (_library.IsCompleted(boton.Name))
+                {
+                    using var shade = new SolidBrush(Theme.CompletedShade);
+                    e.Graphics.FillRectangle(shade, boton.ClientRectangle);
+                }
 
-                using var shade = new SolidBrush(Theme.CompletedShade);
-                e.Graphics.FillRectangle(shade, boton.ClientRectangle);
+                if (boton.Focused && _showFocusRing)
+                {
+                    using var ring = new Pen(Theme.Focus, 3) { Alignment = System.Drawing.Drawing2D.PenAlignment.Inset };
+                    e.Graphics.DrawRectangle(ring, 0, 0, boton.Width - 1, boton.Height - 1);
+                }
             };
+            boton.MouseDown += (s, e) => _showFocusRing = false;
+            boton.GotFocus += (s, e) => _lastFocusedWad = boton.Name;
 
             var star = new FavoriteStar(boton, () => _library.IsFavorite(boton.Name));
             var check = new CompletedCheck(boton, () => _library.IsCompleted(boton.Name));
@@ -644,6 +677,14 @@ namespace Doomer
 
             var deleteItem = new ToolStripMenuItem(Strings.MenuDelete);
             deleteItem.Click += (s, e) => DeleteBatch(filePath);
+
+            // The keys that do the same on the selected WAD (see ProcessCmdKey), shown the way Windows menus do.
+            favoriteItem.ShortcutKeyDisplayString = "F";
+            completedItem.ShortcutKeyDisplayString = "C";
+            editItem.ShortcutKeyDisplayString = "F2";
+            openWikiItem.ShortcutKeyDisplayString = "W";
+            duplicateItem.ShortcutKeyDisplayString = "Ctrl+D";
+            deleteItem.ShortcutKeyDisplayString = Strings.KeyDelete;
 
             menu.Items.Add(favoriteItem);
             menu.Items.Add(completedItem);
@@ -1211,7 +1252,8 @@ namespace Doomer
             ClearSearch();
         }
 
-        // Escape in the search box empties it, like the clear button.
+        // Escape in the search box empties it, like the clear button. Once it's empty, Escape goes back to the
+        // WADs instead (see ProcessCmdKey).
         private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode != Keys.Escape || txtSearch.Text.Length == 0)
@@ -1226,6 +1268,145 @@ namespace Doomer
         {
             txtSearch.Clear();
             txtSearch.Focus();
+        }
+
+        // The keyboard shortcuts (F1 lists them). The ones for a WAD act on the focused one, so they never fire
+        // while typing in the search box.
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (!_showFocusRing)
+            {
+                _showFocusRing = true;
+                FocusedWad()?.Invalidate();
+            }
+
+            if (HandleShortcut(keyData))
+                return true;
+
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private bool HandleShortcut(Keys keyData)
+        {
+            // Not while an update downloads: the app is about to close.
+            if (_installingUpdate)
+                return false;
+
+            switch (keyData)
+            {
+                case Keys.Control | Keys.N:
+                    AddBatchFileToolStripMenuItem_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.F:
+                    txtSearch.Focus();
+                    txtSearch.SelectAll();
+                    return true;
+                case Keys.F5:
+                    RefreshListToolStripMenuItem_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.Oemcomma:
+                    SettingsToolStripMenuItem_Click(this, EventArgs.Empty);
+                    return true;
+                case Keys.Control | Keys.U when _pendingUpdate is not null:
+                    OfferPendingUpdate();
+                    return true;
+                case Keys.F1:
+                    MessageBox.Show(this, Strings.ShortcutsHelp, Strings.ShortcutsTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return true;
+                case Keys.Escape or Keys.Down when txtSearch.Focused && (keyData == Keys.Down || txtSearch.Text.Length == 0):
+                    FocusWads();
+                    return true;
+            }
+
+            return FocusedWad() is { } wad && HandleWadShortcut(wad, keyData);
+        }
+
+        private bool HandleWadShortcut(Button wad, Keys keyData)
+        {
+            var filePath = (string)wad.Tag!;
+
+            switch (keyData)
+            {
+                case Keys.Left or Keys.Right or Keys.Up or Keys.Down or Keys.Home or Keys.End:
+                    FocusWad(NextWad(wad, keyData));
+                    return true;
+                case Keys.F2:
+                    EditBatch(filePath);
+                    return true;
+                case Keys.Delete:
+                    DeleteBatch(filePath);
+                    return true;
+                case Keys.Control | Keys.D:
+                    DuplicateBatch(filePath);
+                    return true;
+                case Keys.F:
+                    ToggleFavorite(wad);
+                    return true;
+                case Keys.C:
+                    ToggleCompleted(wad);
+                    return true;
+                case Keys.Oemplus or Keys.Add:
+                    ChangePlayCount(wad, count => Math.Min(count + 1, MaxPlayCount));
+                    return true;
+                case Keys.OemMinus or Keys.Subtract:
+                    ChangePlayCount(wad, count => Math.Max(count - 1, 0));
+                    return true;
+                case Keys.W when _wikiPages.Contains(filePath):
+                    OpenWikiPage(filePath);
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private Button? FocusedWad() => ActiveControl is Button wad && wad.Parent == flowLayoutPanel1 ? wad : null;
+
+        private IEnumerable<Button> VisibleWads() => flowLayoutPanel1.Controls.OfType<Button>().Where(b => b.Visible);
+
+        // The last WAD the keyboard was on if it's still listed, or else the first one.
+        private void FocusWads()
+        {
+            var wads = VisibleWads().ToList();
+            FocusWad(wads.FirstOrDefault(b => b.Name == _lastFocusedWad) ?? wads.FirstOrDefault());
+        }
+
+        private void FocusWad(Button? wad)
+        {
+            if (wad is null)
+                return;
+
+            wad.Focus();
+            flowLayoutPanel1.ScrollControlIntoView(wad);
+        }
+
+        // Where an arrow, Home or End goes from a WAD. Left and Right follow the list's order, so they wrap
+        // from one row to the next; Up and Down go to the nearest WAD of the row above or below.
+        private Button NextWad(Button from, Keys key)
+        {
+            var wads = VisibleWads().ToList();
+            var index = wads.IndexOf(from);
+
+            switch (key)
+            {
+                case Keys.Home:
+                    return wads[0];
+                case Keys.End:
+                    return wads[^1];
+                case Keys.Left:
+                    return wads[Math.Max(index - 1, 0)];
+                case Keys.Right:
+                    return wads[Math.Min(index + 1, wads.Count - 1)];
+            }
+
+            var row = key == Keys.Up
+                ? wads.Where(b => b.Top < from.Top).Select(b => b.Top).DefaultIfEmpty(from.Top).Max()
+                : wads.Where(b => b.Top > from.Top).Select(b => b.Top).DefaultIfEmpty(from.Top).Min();
+
+            if (row == from.Top)
+                return from;
+
+            var center = from.Left + from.Width / 2;
+            return wads.Where(b => b.Top == row).MinBy(b => Math.Abs(b.Left + b.Width / 2 - center))!;
         }
     }
 }

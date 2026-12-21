@@ -54,7 +54,7 @@ namespace Doomer
             btnFromArchive.Location = new Point(8, 14);
             btnFromArchive.Name = "btnFromArchive";
             btnFromArchive.Size = new Size(150, 30);
-            btnFromArchive.TabIndex = 29;
+            btnFromArchive.TabIndex = 0;
             btnFromArchive.Text = "From archive...";
             btnFromArchive.Click += BtnFromArchive_Click;
             //
@@ -64,7 +64,7 @@ namespace Doomer
             lblFromArchive.Location = new Point(166, 14);
             lblFromArchive.Name = "lblFromArchive";
             lblFromArchive.Size = new Size(320, 30);
-            lblFromArchive.TabIndex = 18;
+            lblFromArchive.TabIndex = 19;
             lblFromArchive.Text = "Fill in the form from a .zip, .rar or .7z";
             lblFromArchive.TextAlign = ContentAlignment.MiddleLeft;
             //
@@ -74,7 +74,7 @@ namespace Doomer
             lblArchiveSeparator.Location = new Point(8, 58);
             lblArchiveSeparator.Name = "lblArchiveSeparator";
             lblArchiveSeparator.Size = new Size(478, 1);
-            lblArchiveSeparator.TabIndex = 19;
+            lblArchiveSeparator.TabIndex = 20;
             //
             // lblFileName
             //
@@ -82,7 +82,7 @@ namespace Doomer
             lblFileName.Location = new Point(8, 78);
             lblFileName.Name = "lblFileName";
             lblFileName.Size = new Size(90, 27);
-            lblFileName.TabIndex = 0;
+            lblFileName.TabIndex = 21;
             lblFileName.Text = "File Name";
             lblFileName.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -92,7 +92,7 @@ namespace Doomer
             lblSourcePort.Location = new Point(8, 114);
             lblSourcePort.Name = "lblSourcePort";
             lblSourcePort.Size = new Size(90, 27);
-            lblSourcePort.TabIndex = 1;
+            lblSourcePort.TabIndex = 22;
             lblSourcePort.Text = "Source Port";
             lblSourcePort.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -102,7 +102,7 @@ namespace Doomer
             lblIWad.Location = new Point(8, 150);
             lblIWad.Name = "lblIWad";
             lblIWad.Size = new Size(90, 27);
-            lblIWad.TabIndex = 2;
+            lblIWad.TabIndex = 23;
             lblIWad.Text = "IWAD";
             lblIWad.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -112,7 +112,7 @@ namespace Doomer
             lblWad.Location = new Point(8, 186);
             lblWad.Name = "lblWad";
             lblWad.Size = new Size(90, 27);
-            lblWad.TabIndex = 3;
+            lblWad.TabIndex = 24;
             lblWad.Text = "WAD";
             lblWad.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -122,7 +122,7 @@ namespace Doomer
             lblPlugins.Location = new Point(8, 294);
             lblPlugins.Name = "lblPlugins";
             lblPlugins.Size = new Size(90, 27);
-            lblPlugins.TabIndex = 4;
+            lblPlugins.TabIndex = 26;
             lblPlugins.Text = "Plugins";
             lblPlugins.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -131,7 +131,7 @@ namespace Doomer
             txtFileName.Location = new Point(106, 78);
             txtFileName.Name = "txtFileName";
             txtFileName.Size = new Size(380, 27);
-            txtFileName.TabIndex = 5;
+            txtFileName.TabIndex = 1;
             //
             // cmbSourcePort
             //
@@ -139,7 +139,7 @@ namespace Doomer
             cmbSourcePort.Location = new Point(106, 114);
             cmbSourcePort.Name = "cmbSourcePort";
             cmbSourcePort.Size = new Size(180, 28);
-            cmbSourcePort.TabIndex = 6;
+            cmbSourcePort.TabIndex = 2;
             cmbSourcePort.SelectedIndexChanged += CmbSourcePort_SelectedIndexChanged;
             //
             // cmbIWad
@@ -149,14 +149,14 @@ namespace Doomer
             cmbIWad.Location = new Point(106, 150);
             cmbIWad.Name = "cmbIWad";
             cmbIWad.Size = new Size(296, 28);
-            cmbIWad.TabIndex = 7;
+            cmbIWad.TabIndex = 3;
             //
             // btnBrowseIWad
             //
             btnBrowseIWad.Location = new Point(408, 150);
             btnBrowseIWad.Name = "btnBrowseIWad";
             btnBrowseIWad.Size = new Size(78, 27);
-            btnBrowseIWad.TabIndex = 8;
+            btnBrowseIWad.TabIndex = 4;
             btnBrowseIWad.Text = "Browse...";
             btnBrowseIWad.Click += BtnBrowseIWad_Click;
             //
@@ -165,14 +165,14 @@ namespace Doomer
             txtWad.Location = new Point(106, 186);
             txtWad.Name = "txtWad";
             txtWad.Size = new Size(296, 27);
-            txtWad.TabIndex = 9;
+            txtWad.TabIndex = 5;
             //
             // btnBrowseWad
             //
             btnBrowseWad.Location = new Point(408, 186);
             btnBrowseWad.Name = "btnBrowseWad";
             btnBrowseWad.Size = new Size(78, 27);
-            btnBrowseWad.TabIndex = 10;
+            btnBrowseWad.TabIndex = 6;
             btnBrowseWad.Text = "Browse...";
             btnBrowseWad.Click += BtnBrowseWad_Click;
             //
@@ -182,7 +182,7 @@ namespace Doomer
             lblExtraFiles.Location = new Point(8, 222);
             lblExtraFiles.Name = "lblExtraFiles";
             lblExtraFiles.Size = new Size(90, 27);
-            lblExtraFiles.TabIndex = 20;
+            lblExtraFiles.TabIndex = 25;
             lblExtraFiles.Text = "Extra files";
             lblExtraFiles.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -195,7 +195,7 @@ namespace Doomer
             lstExtraFiles.Name = "lstExtraFiles";
             lstExtraFiles.SelectionMode = SelectionMode.MultiExtended;
             lstExtraFiles.Size = new Size(296, 63);
-            lstExtraFiles.TabIndex = 11;
+            lstExtraFiles.TabIndex = 7;
             lstExtraFiles.SelectedIndexChanged += LstExtraFiles_SelectedIndexChanged;
             lstExtraFiles.KeyDown += LstExtraFiles_KeyDown;
             lstExtraFiles.DragEnter += LstExtraFiles_DragEnter;
@@ -206,7 +206,7 @@ namespace Doomer
             btnAddExtraFile.Location = new Point(408, 222);
             btnAddExtraFile.Name = "btnAddExtraFile";
             btnAddExtraFile.Size = new Size(78, 27);
-            btnAddExtraFile.TabIndex = 21;
+            btnAddExtraFile.TabIndex = 8;
             btnAddExtraFile.Text = "Add...";
             btnAddExtraFile.Click += BtnAddExtraFile_Click;
             //
@@ -216,7 +216,7 @@ namespace Doomer
             btnRemoveExtraFile.Location = new Point(408, 255);
             btnRemoveExtraFile.Name = "btnRemoveExtraFile";
             btnRemoveExtraFile.Size = new Size(78, 27);
-            btnRemoveExtraFile.TabIndex = 22;
+            btnRemoveExtraFile.TabIndex = 9;
             btnRemoveExtraFile.Text = "Remove";
             btnRemoveExtraFile.Click += BtnRemoveExtraFile_Click;
             //
@@ -228,7 +228,7 @@ namespace Doomer
             lstPlugins.Name = "lstPlugins";
             lstPlugins.SelectionMode = SelectionMode.MultiExtended;
             lstPlugins.Size = new Size(296, 63);
-            lstPlugins.TabIndex = 12;
+            lstPlugins.TabIndex = 10;
             lstPlugins.SelectedIndexChanged += LstPlugins_SelectedIndexChanged;
             lstPlugins.KeyDown += LstPlugins_KeyDown;
             //
@@ -237,7 +237,7 @@ namespace Doomer
             btnAddPlugin.Location = new Point(408, 294);
             btnAddPlugin.Name = "btnAddPlugin";
             btnAddPlugin.Size = new Size(78, 27);
-            btnAddPlugin.TabIndex = 24;
+            btnAddPlugin.TabIndex = 12;
             btnAddPlugin.Text = "Add...";
             btnAddPlugin.Click += BtnAddPlugin_Click;
             //
@@ -247,7 +247,7 @@ namespace Doomer
             btnRemovePlugin.Location = new Point(408, 327);
             btnRemovePlugin.Name = "btnRemovePlugin";
             btnRemovePlugin.Size = new Size(78, 27);
-            btnRemovePlugin.TabIndex = 25;
+            btnRemovePlugin.TabIndex = 13;
             btnRemovePlugin.Text = "Remove";
             btnRemovePlugin.Click += BtnRemovePlugin_Click;
             //
@@ -257,7 +257,7 @@ namespace Doomer
             txtPluginsUnsupported.Location = new Point(106, 294);
             txtPluginsUnsupported.Name = "txtPluginsUnsupported";
             txtPluginsUnsupported.Size = new Size(380, 27);
-            txtPluginsUnsupported.TabIndex = 23;
+            txtPluginsUnsupported.TabIndex = 11;
             txtPluginsUnsupported.Visible = false;
             //
             // lblArguments
@@ -266,7 +266,7 @@ namespace Doomer
             lblArguments.Location = new Point(8, 366);
             lblArguments.Name = "lblArguments";
             lblArguments.Size = new Size(90, 27);
-            lblArguments.TabIndex = 26;
+            lblArguments.TabIndex = 27;
             lblArguments.Text = "Arguments";
             lblArguments.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -275,7 +275,7 @@ namespace Doomer
             txtArguments.Location = new Point(106, 366);
             txtArguments.Name = "txtArguments";
             txtArguments.Size = new Size(380, 27);
-            txtArguments.TabIndex = 13;
+            txtArguments.TabIndex = 14;
             //
             // lblImage
             //
@@ -283,7 +283,7 @@ namespace Doomer
             lblImage.Location = new Point(8, 402);
             lblImage.Name = "lblImage";
             lblImage.Size = new Size(90, 27);
-            lblImage.TabIndex = 27;
+            lblImage.TabIndex = 28;
             lblImage.Text = "Image";
             lblImage.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -292,7 +292,7 @@ namespace Doomer
             txtImage.Location = new Point(106, 402);
             txtImage.Name = "txtImage";
             txtImage.Size = new Size(296, 27);
-            txtImage.TabIndex = 14;
+            txtImage.TabIndex = 15;
             txtImage.KeyDown += TxtImage_KeyDown;
             //
             // btnBrowseImage
@@ -300,7 +300,7 @@ namespace Doomer
             btnBrowseImage.Location = new Point(408, 402);
             btnBrowseImage.Name = "btnBrowseImage";
             btnBrowseImage.Size = new Size(78, 27);
-            btnBrowseImage.TabIndex = 15;
+            btnBrowseImage.TabIndex = 16;
             btnBrowseImage.Text = "Browse...";
             btnBrowseImage.Click += BtnBrowseImage_Click;
             //
@@ -310,7 +310,7 @@ namespace Doomer
             lblWikiUrl.Location = new Point(8, 438);
             lblWikiUrl.Name = "lblWikiUrl";
             lblWikiUrl.Size = new Size(90, 27);
-            lblWikiUrl.TabIndex = 28;
+            lblWikiUrl.TabIndex = 29;
             lblWikiUrl.Text = "Doom Wiki";
             lblWikiUrl.TextAlign = ContentAlignment.MiddleRight;
             //
@@ -319,14 +319,14 @@ namespace Doomer
             txtWikiUrl.Location = new Point(106, 438);
             txtWikiUrl.Name = "txtWikiUrl";
             txtWikiUrl.Size = new Size(380, 27);
-            txtWikiUrl.TabIndex = 16;
+            txtWikiUrl.TabIndex = 17;
             //
             // btnCreate
             //
             btnCreate.Location = new Point(246, 482);
             btnCreate.Name = "btnCreate";
             btnCreate.Size = new Size(100, 30);
-            btnCreate.TabIndex = 17;
+            btnCreate.TabIndex = 18;
             btnCreate.Text = "Create";
             btnCreate.UseVisualStyleBackColor = true;
             btnCreate.Click += BtnCreate_Click;

@@ -45,6 +45,33 @@
   <data name="StatusWadCountMany" xml:space="preserve">
     <value>{0} WADs cargados</value>
   </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Supr</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Atajos de teclado</value>
+  </data>
+  <data name="ShortcutsHelp" xml:space="preserve">
+    <value>En cualquier lugar
+Ctrl+N	Agregar un batch
+Ctrl+F	Buscar (Esc la limpia; otro Esc vuelve a los WADs)
+F5	Actualizar la lista
+Ctrl+,	Configuración
+Ctrl+U	Actualizar la app, cuando hay una versión nueva
+F1	Esta lista
+
+En el WAD seleccionado
+Flechas	Moverse por la grilla
+Inicio / Fin	Primer / último WAD
+Enter	Jugar
+Shift+F10	Menú del WAD
+F2	Editar
+Supr	Borrar
+Ctrl+D	Duplicar
+F / C	Favorito / completado
++ / −	Una partida más / menos
+W	Abrir su página de la wiki</value>
+  </data>
   <data name="UpdateAvailableTitle" xml:space="preserve">
     <value>Actualización disponible</value>
   </data>

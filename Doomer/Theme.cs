@@ -35,6 +35,8 @@ namespace Doomer
         public static readonly Color Completed = Color.FromArgb(70, 180, 80);
         public static readonly Color CompletedHover = Color.FromArgb(100, 210, 110);
         public static readonly Color CompletedShade = Color.FromArgb(130, 0, 0, 0);
+        // The ring around the WAD that has the keyboard focus.
+        public static readonly Color Focus = Color.White;
         // The status bar's version, while a newer one is waiting to be installed.
         public static readonly Color UpdateAvailable = Color.FromArgb(100, 210, 110);
 

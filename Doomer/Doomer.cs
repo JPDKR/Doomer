@@ -1042,6 +1042,9 @@ namespace Doomer
             {
             }
 
+            // A count of 0 has just gone up to 1.
+            flowLayoutPanel1.Controls[name]?.Invalidate();
+
             if (_library.SortOrder == WadSortOrder.LastPlayed)
                 ApplyOrder();
 

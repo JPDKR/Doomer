@@ -114,13 +114,21 @@ namespace Doomer.Tests
         }
 
         [Fact]
-        public void PlayCount_DoesNotChangeWhenPlayedAndFollowsRenames()
+        public void PlayCount_GoesFrom0To1WhenPlayedAndFollowsRenames()
         {
             var library = new LibraryService(FilePath);
             Assert.Equal(0, library.GetPlayCount("Sigil"));
 
             library.MarkPlayed("Sigil", new DateTime(2026, 10, 1));
-            Assert.Equal(0, new LibraryService(FilePath).GetPlayCount("Sigil"));
+            Assert.Equal(1, new LibraryService(FilePath).GetPlayCount("Sigil"));
+
+            library.MarkPlayed("Sigil", new DateTime(2026, 10, 1));
+            Assert.Equal(1, library.GetPlayCount("Sigil"));
+
+            // Set back to 0 by hand, the next launch counts it again.
+            library.SetPlayCount("Sigil", 0);
+            library.MarkPlayed("Sigil", new DateTime(2026, 10, 1));
+            Assert.Equal(1, library.GetPlayCount("Sigil"));
 
             library.SetPlayCount("sigil", 3);
             library.MarkPlayed("SIGIL", new DateTime(2026, 10, 2));

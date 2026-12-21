@@ -92,6 +92,8 @@ namespace Doomer
             settingsToolStripMenuItem.ToolTipText = Strings.MenuSettings;
             settingsToolStripMenuItem.AccessibleName = Strings.MenuSettings;
             txtSearch.TextBox.PlaceholderText = Strings.SearchPlaceholder;
+            clearSearchToolStripMenuItem.ToolTipText = Strings.ClearSearch;
+            clearSearchToolStripMenuItem.AccessibleName = Strings.ClearSearch;
             lblLoading.Text = Strings.LoadingWads;
             sortToolStripMenuItem.Text = Strings.MenuSort;
             sortByNameToolStripMenuItem.Text = Strings.MenuSortByName;
@@ -1040,6 +1042,9 @@ namespace Doomer
             {
             }
 
+            // A count of 0 has just gone up to 1.
+            flowLayoutPanel1.Controls[name]?.Invalidate();
+
             if (_library.SortOrder == WadSortOrder.LastPlayed)
                 ApplyOrder();
 
@@ -1132,7 +1137,30 @@ namespace Doomer
 
         private void SearchWad(object sender, EventArgs e)
         {
+            clearSearchToolStripMenuItem.Visible = txtSearch.Text.Length > 0;
             ApplyFilter();
+        }
+
+        private void ClearSearchToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ClearSearch();
+        }
+
+        // Escape in the search box empties it, like the clear button.
+        private void TxtSearch_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode != Keys.Escape || txtSearch.Text.Length == 0)
+                return;
+
+            ClearSearch();
+            e.Handled = true;
+            e.SuppressKeyPress = true;
+        }
+
+        private void ClearSearch()
+        {
+            txtSearch.Clear();
+            txtSearch.Focus();
         }
     }
 }

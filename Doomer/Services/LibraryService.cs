@@ -117,16 +117,16 @@ namespace Doomer.Services
             Save();
         }
 
-        // Only records when it was played: the play count is left for the user to set by hand. The count it has
-        // now is kept as it is, so a WAD never played doesn't start showing as played once.
+        // Records when it was played. A WAD whose count is 0 starts at 1, since it's now been played at least
+        // once; any other count is left for the user to set by hand.
         public void MarkPlayed(string name, DateTime when)
         {
-            _playCount.TryAdd(name, GetPlayCount(name));
+            _playCount[name] = Math.Max(GetPlayCount(name), 1);
             _lastPlayed[name] = when;
             Save();
         }
 
-        // The only way the count changes: the user enters it by hand.
+        // Past the first launch, the only way the count changes: the user enters it by hand.
         public void SetPlayCount(string name, int count)
         {
             ArgumentOutOfRangeException.ThrowIfNegative(count);

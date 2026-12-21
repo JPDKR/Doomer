@@ -30,6 +30,7 @@ namespace Doomer
             hideCompletedToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             txtSearch = new ToolStripTextBox();
+            clearSearchToolStripMenuItem = new ToolStripMenuItem();
             statusStrip1 = new StatusStrip();
             lblStatus = new ToolStripStatusLabel();
             loadingPanel = new TableLayoutPanel();
@@ -56,7 +57,7 @@ namespace Doomer
             // menuStrip1
             //
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, refreshListToolStripMenuItem, sortToolStripMenuItem, favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem, settingsToolStripMenuItem, txtSearch });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, refreshListToolStripMenuItem, sortToolStripMenuItem, favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem, settingsToolStripMenuItem, txtSearch, clearSearchToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.ShowItemToolTips = true;
@@ -129,6 +130,18 @@ namespace Doomer
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(200, 23);
             txtSearch.TextChanged += SearchWad;
+            txtSearch.KeyDown += TxtSearch_KeyDown;
+            //
+            // clearSearchToolStripMenuItem
+            //
+            clearSearchToolStripMenuItem.Name = "clearSearchToolStripMenuItem";
+            clearSearchToolStripMenuItem.AccessibleName = "Clear search";
+            clearSearchToolStripMenuItem.Font = new Font("Segoe MDL2 Assets", 9F);
+            clearSearchToolStripMenuItem.Size = new Size(28, 23);
+            clearSearchToolStripMenuItem.Text = "\uE711"; // Cancel (X) glyph
+            clearSearchToolStripMenuItem.ToolTipText = "Clear search";
+            clearSearchToolStripMenuItem.Visible = false;
+            clearSearchToolStripMenuItem.Click += ClearSearchToolStripMenuItem_Click;
             //
             // statusStrip1
             //
@@ -237,6 +250,7 @@ namespace Doomer
         private ToolStripMenuItem hideCompletedToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
         private ToolStripTextBox txtSearch;
+        private ToolStripMenuItem clearSearchToolStripMenuItem;
         private StatusStrip statusStrip1;
         private ToolStripStatusLabel lblStatus;
         private TableLayoutPanel loadingPanel;

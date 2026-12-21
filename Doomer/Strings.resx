@@ -24,6 +24,9 @@
   <data name="SearchPlaceholder" xml:space="preserve">
     <value>Search WAD...</value>
   </data>
+  <data name="ClearSearch" xml:space="preserve">
+    <value>Clear search</value>
+  </data>
   <data name="LoadingWads" xml:space="preserve">
     <value>Loading WADs...</value>
   </data>

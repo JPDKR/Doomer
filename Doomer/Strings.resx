@@ -45,6 +45,33 @@
   <data name="StatusWadCountMany" xml:space="preserve">
     <value>{0} WADs loaded</value>
   </data>
+  <data name="KeyDelete" xml:space="preserve">
+    <value>Del</value>
+  </data>
+  <data name="ShortcutsTitle" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="ShortcutsHelp" xml:space="preserve">
+    <value>Anywhere
+Ctrl+N	Add a batch
+Ctrl+F	Search (Esc clears it; Esc again goes back to the WADs)
+F5	Refresh the list
+Ctrl+,	Settings
+Ctrl+U	Update, when a new version is available
+F1	This list
+
+On the selected WAD
+Arrows	Move around the grid
+Home / End	First / last WAD
+Enter	Play
+Shift+F10	The WAD's menu
+F2	Edit
+Del	Delete
+Ctrl+D	Duplicate
+F / C	Favorite / completed
++ / −	One play more / less
+W	Open its wiki page</value>
+  </data>
   <data name="UpdateAvailableTitle" xml:space="preserve">
     <value>Update available</value>
   </data>

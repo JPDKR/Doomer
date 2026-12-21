@@ -10,6 +10,8 @@ namespace Doomer
             InitializeComponent();
             ApplyTexts();
             Theme.ApplyToDialog(this, btnSave);
+            AcceptButton = btnSave;
+            CancelButton = btnCancel;
             LoadSettings();
         }
 

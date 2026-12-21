@@ -66,8 +66,25 @@ namespace Doomer
 
             ApplyDarkTheme();
 
+            // Enter creates (or saves) from any field. Typing starts at the name, even though "From archive..."
+            // comes first in the tab order since it's at the top.
+            AcceptButton = btnCreate;
+            ActiveControl = txtFileName;
+
             if (_editingFilePath is not null)
                 LoadExistingBatch(_editingFilePath);
+        }
+
+        // There's no Cancel button, so Escape closes the form like its X does. An open dropdown takes the Escape
+        // itself, so it only closes that.
+        protected override bool ProcessDialogKey(Keys keyData)
+        {
+            if (keyData != Keys.Escape)
+                return base.ProcessDialogKey(keyData);
+
+            DialogResult = DialogResult.Cancel;
+            Close();
+            return true;
         }
 
         protected override void OnLoad(EventArgs e)

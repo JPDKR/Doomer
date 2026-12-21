@@ -92,6 +92,34 @@ Right-click any WAD button to:
 
 Pressing on one of the corner icons (star, check, globe or count) and releasing elsewhere on the button does nothing, so it never launches the game by accident.
 
+### Keyboard
+
+Everything can be done from the keyboard. Press **F1** in the main window to see these shortcuts:
+
+| Key | Does |
+|---|---|
+| **Ctrl+N** | Add a batch |
+| **Ctrl+F** | Go to the search box (**Esc** clears it; **Esc** again or **↓** goes back to the WADs) |
+| **F5** | Refresh the list |
+| **Ctrl+,** | Settings |
+| **Ctrl+U** | Update, when a new version is available |
+
+On the selected WAD (it gets a white ring once you use the keyboard):
+
+| Key | Does |
+|---|---|
+| **Arrows** | Move around the grid; **Home** / **End** go to the first / last WAD |
+| **Enter** | Play |
+| **Shift+F10** or the Menu key | Its right-click menu |
+| **F2** | Edit |
+| **Del** | Delete |
+| **Ctrl+D** | Duplicate |
+| **F** / **C** | Mark or unmark it as favorite / completed |
+| **+** / **−** | One play more / less |
+| **W** | Open its Doom Wiki page |
+
+In the batch form and in Settings, **Enter** saves and **Esc** closes without saving.
+
 ## Adding a new batch file
 
 Whenever you download a new WAD and want a launcher for it, use **Add Batch File** from the menu:
@@ -150,7 +178,7 @@ This publishes a self-contained, single-file build of the app (bundling the .NET
 
 ## Releasing an update
 
-On startup, Doomer checks the [latest GitHub release](https://github.com/JPDKR/Doomer/releases/latest). If its tag is newer than the installed version, the app offers to update: it downloads the `DoomerSetup-<version>.exe` attached to the release, checks it against the SHA-256 GitHub publishes for it, installs it silently and relaunches. An installer that doesn't match, or a release without that hash, isn't run. Choosing **Skip this version** stops it from asking about that version again; a newer one is still offered. Your settings live in `%AppData%\Doomer`, so updating doesn't touch them.
+On startup, Doomer checks the [latest GitHub release](https://github.com/JPDKR/Doomer/releases/latest). If its tag is newer than the installed version, the app offers to update: it downloads the `DoomerSetup-<version>.exe` attached to the release, checks it against the SHA-256 GitHub publishes for it, installs it silently and relaunches. An installer that doesn't match, or a release without that hash, isn't run. Choosing **Skip this version** stops it from asking about that version again; a newer one is still offered. Whether you choose **Not now** or **Skip this version**, the version in the status bar turns into a green **↑ v… available** until you update: click it (or press **Ctrl+U**) to update. Your settings live in `%AppData%\Doomer`, so updating doesn't touch them.
 
 To publish a new version, push a version tag:
 

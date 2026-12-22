@@ -31,12 +31,17 @@ if ($LASTEXITCODE -ne 0) {
 
 Write-Host "Published to $publishDir"
 
-$innoCompiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-if (-not (Test-Path $innoCompiler)) {
+# Inno Setup installs for all users under Program Files, or (as winget does by default) for the current
+# user only under LocalAppData; otherwise it may be on the PATH.
+$innoCandidates = @(
+    "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+    "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+    "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+)
+$innoCompiler = $innoCandidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $innoCompiler) {
     $onPath = Get-Command "ISCC.exe" -ErrorAction SilentlyContinue
-    if ($onPath) {
-        $innoCompiler = $onPath.Source
-    }
+    $innoCompiler = if ($onPath) { $onPath.Source } else { $innoCandidates[0] }
 }
 
 $issFile = Join-Path $PSScriptRoot "Doomer.iss"

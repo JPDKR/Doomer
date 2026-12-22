@@ -465,6 +465,9 @@ Fix it in Settings first.</value>
   <data name="LabelPadding" xml:space="preserve">
     <value>Padding</value>
   </data>
+  <data name="ResetIconsButton" xml:space="preserve">
+    <value>Reset</value>
+  </data>
   <data name="GroupIWads" xml:space="preserve">
     <value>IWADs</value>
   </data>

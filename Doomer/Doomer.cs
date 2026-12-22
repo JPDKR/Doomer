@@ -330,7 +330,7 @@ namespace Doomer
             try
             {
                 using var img = Image.FromFile(iconPath);
-                return new Bitmap(img, size);
+                return ImageFileService.ResizeToFit(img, size);
             }
             catch
             {

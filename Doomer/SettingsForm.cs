@@ -36,9 +36,7 @@ namespace Doomer
             txtIWadTnt.Text = iwads.Tnt;
             txtIWadPlutonia.Text = iwads.Plutonia;
 
-            nudWidth.Value = Math.Clamp(icons.Width, (int)nudWidth.Minimum, (int)nudWidth.Maximum);
-            nudHeight.Value = Math.Clamp(icons.Height, (int)nudHeight.Minimum, (int)nudHeight.Maximum);
-            nudPadding.Value = Math.Clamp(icons.Padding, (int)nudPadding.Minimum, (int)nudPadding.Maximum);
+            ShowIcons(icons);
 
             cmbLanguage.Items.Add(Strings.LanguageSystem);
             foreach (var (_, name) in Localization.Languages)
@@ -50,6 +48,16 @@ namespace Doomer
                 .FindIndex(c => string.Equals(c, AppConfiguration.Interface.Language, StringComparison.OrdinalIgnoreCase));
             cmbLanguage.SelectedIndex = languageIndex + 1;
         }
+
+        private void ShowIcons(IconsSettings icons)
+        {
+            nudWidth.Value = Math.Clamp(icons.Width, (int)nudWidth.Minimum, (int)nudWidth.Maximum);
+            nudHeight.Value = Math.Clamp(icons.Height, (int)nudHeight.Minimum, (int)nudHeight.Maximum);
+            nudPadding.Value = Math.Clamp(icons.Padding, (int)nudPadding.Minimum, (int)nudPadding.Maximum);
+        }
+
+        // Puts the icons' original size and padding back in the boxes; nothing is saved until Save.
+        private void BtnResetIcons_Click(object? sender, EventArgs e) => ShowIcons(new IconsSettings());
 
         // Index 0 is "system default", saved as an empty language.
         private string SelectedLanguage =>
@@ -70,6 +78,7 @@ namespace Doomer
             lblIconsWidth.Text = Strings.LabelWidth;
             lblIconsHeight.Text = Strings.LabelHeight;
             lblIconsPadding.Text = Strings.LabelPadding;
+            btnResetIcons.Text = Strings.ResetIconsButton;
             grpInterface.Text = Strings.GroupInterface;
             lblLanguage.Text = Strings.LabelLanguage;
             btnBrowseExe.Text = btnBrowseDSDAExe.Text = btnBrowseBatchs.Text =

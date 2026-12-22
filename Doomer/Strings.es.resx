@@ -465,6 +465,9 @@ Corrígela primero en Configuración.</value>
   <data name="LabelPadding" xml:space="preserve">
     <value>Margen</value>
   </data>
+  <data name="ResetIconsButton" xml:space="preserve">
+    <value>Restablecer</value>
+  </data>
   <data name="GroupIWads" xml:space="preserve">
     <value>IWADs</value>
   </data>

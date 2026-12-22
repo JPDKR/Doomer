@@ -18,6 +18,25 @@ namespace Doomer.Tests
             return path;
         }
 
+        [Theory]
+        [InlineData(240, 100, 120, 50)]   // wider than the box: fills its width
+        [InlineData(100, 200, 50, 100)]   // taller than the box: fills its height
+        [InlineData(60, 50, 120, 100)]    // same proportions: fills the box
+        [InlineData(1000, 1, 120, 1)]     // never shrinks a side to nothing
+        public void FitWithin_KeepsTheImagesProportions(int width, int height, int expectedWidth, int expectedHeight)
+        {
+            Assert.Equal(new Size(expectedWidth, expectedHeight),
+                ImageFileService.FitWithin(new Size(width, height), new Size(120, 100)));
+        }
+
+        [Fact]
+        public void ResizeToFit_ReturnsAnImageOfTheFittedSize()
+        {
+            using var source = new Bitmap(400, 100);
+            using var icon = ImageFileService.ResizeToFit(source, new Size(120, 100));
+            Assert.Equal(new Size(120, 30), icon.Size);
+        }
+
         [Fact]
         public void Save_Copy_KeepsTheSourceAndReplacesTheDestination()
         {

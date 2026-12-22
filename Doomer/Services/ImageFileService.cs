@@ -19,6 +19,29 @@ namespace Doomer.Services
             }
         }
 
+        // The largest size with the image's proportions that fits in the box, at least one pixel each way.
+        public static Size FitWithin(Size image, Size box)
+        {
+            if (image.Width <= 0 || image.Height <= 0)
+                return box;
+
+            var scale = Math.Min((double)box.Width / image.Width, (double)box.Height / image.Height);
+            return new Size(Math.Max(1, (int)Math.Round(image.Width * scale)),
+                            Math.Max(1, (int)Math.Round(image.Height * scale)));
+        }
+
+        // A copy of the image scaled to fit in the box without stretching it; the button centers it.
+        public static Bitmap ResizeToFit(Image image, Size box)
+        {
+            var size = FitWithin(image.Size, box);
+            var bitmap = new Bitmap(size.Width, size.Height);
+            using var graphics = Graphics.FromImage(bitmap);
+            graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+            graphics.DrawImage(image, 0, 0, size.Width, size.Height);
+            return bitmap;
+        }
+
         // Puts the image in the images folder named after the WAD, replacing the one there. If its format
         // differs from the configured extension, it's re-encoded so the icon loads correctly. A moved
         // image is gone from where it was; a copied one (e.g. picked from the user's own files) stays.

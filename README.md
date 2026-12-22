@@ -59,7 +59,7 @@ The app reads its settings from `%AppData%\Doomer\appsettings.json`, which is cr
 * **Folders.Wads**: where your WADs live. Archives opened with **From archive...** are extracted here, and a WAD picked from somewhere else is moved here when its batch is saved.
 * **IWads**: where each game's IWAD is (`Doom`, `Doom2`, `Tnt`, `Plutonia`), e.g. `D:\DSDA\DOOM2.WAD`. The IWAD list of a new batch offers these four; one left empty is offered by its file name (`doom2.wad`), which the source port looks for in its own folders.
 * **Interface.Language**: the app's language — `en` (English) or `es` (Español). Leave it empty to follow Windows' language (English if Windows uses one the app isn't translated to).
-* **Interface.Icons**: size and spacing of the buttons in the main window.
+* **Interface.Icons**: size and spacing of the buttons in the main window. An image keeps its proportions: it's scaled to fit that size and centered on its button. **Reset** in Settings puts back the original size (120 × 100, padding 5).
 
 If the file can't be read (e.g. a typo left it as invalid JSON), Doomer starts with the default settings and tells you what's wrong with it, so you can fix it by hand or set everything again from Settings (saving replaces the file).
 

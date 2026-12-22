@@ -63,6 +63,7 @@
             nudHeight = new NumericUpDown();
             lblIconsPadding = new Label();
             nudPadding = new NumericUpDown();
+            btnResetIcons = new Button();
             grpInterface = new GroupBox();
             lblLanguage = new Label();
             cmbLanguage = new ComboBox();
@@ -449,6 +450,7 @@
             grpIcons.Controls.Add(nudHeight);
             grpIcons.Controls.Add(lblIconsPadding);
             grpIcons.Controls.Add(nudPadding);
+            grpIcons.Controls.Add(btnResetIcons);
             grpIcons.Location = new Point(540, 248);
             grpIcons.Name = "grpIcons";
             grpIcons.Size = new Size(524, 66);
@@ -511,6 +513,15 @@
             nudPadding.Size = new Size(70, 27);
             nudPadding.TabIndex = 11;
             nudPadding.Value = new decimal(new int[] { 5, 0, 0, 0 });
+            //
+            // btnResetIcons
+            //
+            btnResetIcons.Location = new Point(432, 24);
+            btnResetIcons.Name = "btnResetIcons";
+            btnResetIcons.Size = new Size(84, 27);
+            btnResetIcons.TabIndex = 12;
+            btnResetIcons.Text = "Reset";
+            btnResetIcons.Click += BtnResetIcons_Click;
             //
             // grpInterface
             //
@@ -642,6 +653,7 @@
         private NumericUpDown nudHeight;
         private Label lblIconsPadding;
         private NumericUpDown nudPadding;
+        private Button btnResetIcons;
         private GroupBox grpInterface;
         private Label lblLanguage;
         private ComboBox cmbLanguage;

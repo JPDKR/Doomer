@@ -140,7 +140,8 @@ namespace Doomer.Forms
         // An empty list is as tall as its two buttons; everything below it moves along as it grows.
         private void AlignListButtons(ListBox list, Button add, Button remove)
         {
-            AlignToTextBox(add, txtWad);
+            // A text box's height cuts off the bottom of letters like the "g" in "Agregar...".
+            add.Height = Math.Max(txtWad.Height, add.GetPreferredSize(Size.Empty).Height);
             add.Top = list.Top;
             remove.Height = add.Height;
             remove.Top = add.Bottom + 6;

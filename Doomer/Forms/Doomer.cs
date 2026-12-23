@@ -78,8 +78,6 @@ namespace Doomer.Forms
 
             sortToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
             UpdateSortMenu();
-            UpdateFavoritesOnlyItem();
-            UpdateHideCompletedItem();
 
             foreach (ToolStripItem item in menuStrip1.Items)
                 item.ForeColor = Theme.Text;
@@ -120,6 +118,11 @@ namespace Doomer.Forms
             favoritesOnlyToolStripMenuItem.ToolTipText = Strings.MenuFavoritesOnlyTooltip;
             hideCompletedToolStripMenuItem.ToolTipText = Strings.MenuHideCompletedTooltip;
             hideCompletedToolStripMenuItem.Tag = Theme.Completed;
+            UpdateFavoritesOnlyItem();
+            UpdateHideCompletedItem();
+
+            if (_pendingUpdate is not null)
+                ShowPendingUpdate(_pendingUpdate);
         }
 
         private async void MainForm_Load(object sender, EventArgs e)

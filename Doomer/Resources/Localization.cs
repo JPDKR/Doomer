@@ -35,6 +35,10 @@ namespace Doomer.Resources
             // Both, so texts built on background threads (e.g. in Task.Run) use it too.
             CultureInfo.CurrentUICulture = culture;
             CultureInfo.DefaultThreadCurrentUICulture = culture;
+
+            // The current culture is undone when an async method that changed it returns (like the one that opens
+            // Settings), and one already running keeps its own. This one applies to every text from now on.
+            Strings.Culture = culture;
         }
     }
 }

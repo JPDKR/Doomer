@@ -1,4 +1,4 @@
-namespace Doomer
+namespace Doomer.UI
 {
     // The globe in a WAD button's bottom-right corner, shown when the WAD has a Doom Wiki page.
     // Clicking it opens the page instead of launching the WAD.

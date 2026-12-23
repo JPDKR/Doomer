@@ -1,3 +1,4 @@
+using Doomer.Resources;
 using System.Drawing.Imaging;
 
 namespace Doomer.Services

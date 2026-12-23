@@ -1,4 +1,5 @@
 using Doomer.Options;
+using Doomer.Resources;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Doomer.Services

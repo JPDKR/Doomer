@@ -1,8 +1,10 @@
 using Doomer.Options;
+using Doomer.Resources;
 using Doomer.Services;
+using Doomer.UI;
 using System.Runtime.InteropServices;
 
-namespace Doomer
+namespace Doomer.Forms
 {
     public partial class BatchCreatorForm : Form
     {

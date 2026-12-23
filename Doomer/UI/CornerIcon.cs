@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace Doomer
+namespace Doomer.UI
 {
     internal enum Corner
     {

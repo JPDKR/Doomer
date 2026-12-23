@@ -1,7 +1,9 @@
 ﻿using Doomer.Options;
+using Doomer.Resources;
 using Doomer.Services;
+using Doomer.UI;
 
-namespace Doomer
+namespace Doomer.Forms
 {
     public partial class SettingsForm : Form
     {

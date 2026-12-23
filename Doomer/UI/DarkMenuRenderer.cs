@@ -1,4 +1,4 @@
-namespace Doomer
+namespace Doomer.UI
 {
     // Paints menus, context menus and the status bar in the app's dark theme.
     internal class DarkMenuRenderer : ToolStripProfessionalRenderer

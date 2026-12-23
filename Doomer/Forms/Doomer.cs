@@ -1,8 +1,10 @@
 using Doomer.Options;
+using Doomer.Resources;
 using Doomer.Services;
+using Doomer.UI;
 using System.Diagnostics;
 
-namespace Doomer
+namespace Doomer.Forms
 {
     public partial class Doomer : Form
     {

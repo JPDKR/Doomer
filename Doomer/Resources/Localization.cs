@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Doomer
+namespace Doomer.Resources
 {
     // Picks the UI language. Texts live in Strings.resx (English) and Strings.<culture>.resx.
     public static class Localization

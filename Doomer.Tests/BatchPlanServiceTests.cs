@@ -35,7 +35,7 @@ namespace Doomer.Tests
         public void Dispose() => Directory.Delete(_root, recursive: true);
 
         // The app's texts are internal, so they're read the way LocalizationTests does.
-        private static readonly ResourceManager Resources = new("Doomer.Strings", typeof(BatchFileService).Assembly);
+        private static readonly ResourceManager Resources = new("Doomer.Resources.Strings", typeof(BatchFileService).Assembly);
 
         private static string Text(string name, params object[] args) =>
             string.Format(Resources.GetString(name)!, args);

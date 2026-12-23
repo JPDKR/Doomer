@@ -1,3 +1,5 @@
+using Doomer.Resources;
+
 namespace Doomer.Services
 {
     public static class ImageDownloadService

@@ -1,3 +1,4 @@
+using Doomer.Resources;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 

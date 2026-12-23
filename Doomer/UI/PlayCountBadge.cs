@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace Doomer
+namespace Doomer.UI
 {
     // How many times a WAD was played, as "×3" on a small pill in its button's top-right corner. It stays on a WAD
     // played more than once, and on the rest shows up only while the mouse is over the button. Launching the game

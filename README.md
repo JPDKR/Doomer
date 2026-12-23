@@ -72,7 +72,7 @@ UI texts live in `Doomer/Strings.resx` (English) and one `Strings.<language>.res
 
 ## Using the app
 
-The main window lists one button per batch file found in `Folders.Batches.Path`, using the matching image from `Folders.Images.Path` (same file name, different extension) as its icon — falling back to plain text if no image is found. Use the search box in the menu to filter the list by name.
+The main window lists one button per batch file found in `Folders.Batches.Path`, using the matching image from `Folders.Images.Path` (same file name, different extension) as its icon — falling back to plain text if no image is found. The space the image leaves free on its button is filled with the image's main color (orange for Sunlust, say); a black and white image keeps the dark background. Use the search box in the menu to filter the list by name.
 
 Click a button to run its batch file. It runs without a console window; if it fails (e.g. the executable was moved), Doomer shows the error instead. While the game loads, its button shows **Loading...** and the rest of the window can't be used; once the game's window comes to the front (or after 20 seconds if it never does), Doomer minimizes itself, and it comes back when you close the game. Switching to a window that was already open while the game loads doesn't count as the game showing up. While a WAD's game is open, clicking its button again (or double-clicking it) doesn't launch a second copy; the status bar says it's already running. While it's open, its batch can't be edited, deleted or given a Doom Wiki URL: cmd keeps reading the batch file until the game closes, so changing it then would break the launch. Close the game first.
 

@@ -1,4 +1,4 @@
-namespace Doomer
+namespace Doomer.UI
 {
     // The app's dark theme: every color it uses, and the styling its dialogs share.
     internal static class Theme

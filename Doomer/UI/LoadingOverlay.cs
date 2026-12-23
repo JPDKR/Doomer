@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace Doomer
+namespace Doomer.UI
 {
     // Darkens a control and draws a spinner with a message over it, until disposed.
     internal sealed class LoadingOverlay : IDisposable

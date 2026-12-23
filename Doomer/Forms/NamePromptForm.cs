@@ -1,4 +1,7 @@
-namespace Doomer
+using Doomer.Resources;
+using Doomer.UI;
+
+namespace Doomer.Forms
 {
     // A small dark-themed dialog asking for a single name, prefilled with a suggestion.
     public class NamePromptForm : Form

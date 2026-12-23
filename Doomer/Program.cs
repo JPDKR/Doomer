@@ -1,3 +1,5 @@
+using Doomer.Resources;
+
 namespace Doomer
 {
     internal static class Program
@@ -17,7 +19,7 @@ namespace Doomer
                 MessageBox.Show(string.Format(Strings.SettingsLoadError, Options.AppConfiguration.FilePath, error),
                     Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
-            Application.Run(new Doomer());
+            Application.Run(new Forms.Doomer());
         }
     }
 }

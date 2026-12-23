@@ -1,6 +1,6 @@
 using System.Drawing.Drawing2D;
 
-namespace Doomer
+namespace Doomer.UI
 {
     // The star in a WAD button's top-left corner: filled on a favorite, and on the rest only while the mouse
     // is over the button. Clicking it marks or unmarks the WAD instead of launching it.

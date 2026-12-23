@@ -1,4 +1,5 @@
 using Doomer.Options;
+using Doomer.Resources;
 using System.Text.RegularExpressions;
 
 namespace Doomer.Services

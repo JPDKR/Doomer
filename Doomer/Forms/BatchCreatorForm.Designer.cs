@@ -1,4 +1,4 @@
-namespace Doomer
+namespace Doomer.Forms
 {
     partial class BatchCreatorForm
     {

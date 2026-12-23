@@ -1,4 +1,4 @@
-namespace Doomer
+namespace Doomer.UI
 {
     // While on, drops the mouse and keyboard input meant for a form's controls, so nothing in it can be used
     // (the title bar still works, to move, minimize or close it). Shows the wait cursor meanwhile.

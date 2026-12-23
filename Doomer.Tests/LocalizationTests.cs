@@ -1,3 +1,4 @@
+using Doomer.Resources;
 using Doomer.Services;
 using System.Collections;
 using System.Globalization;
@@ -8,7 +9,7 @@ namespace Doomer.Tests
 {
     public class LocalizationTests
     {
-        private static readonly ResourceManager Resources = new("Doomer.Strings", typeof(BatchFileService).Assembly);
+        private static readonly ResourceManager Resources = new("Doomer.Resources.Strings", typeof(BatchFileService).Assembly);
 
         public static TheoryData<string> Translations()
         {

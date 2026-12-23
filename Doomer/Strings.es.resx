@@ -468,6 +468,9 @@ Corrígela primero en Configuración.</value>
   <data name="ResetIconsButton" xml:space="preserve">
     <value>Restablecer</value>
   </data>
+  <data name="KeepAspectRatioLabel" xml:space="preserve">
+    <value>Mantener proporción (el alto sigue al ancho)</value>
+  </data>
   <data name="GroupIWads" xml:space="preserve">
     <value>IWADs</value>
   </data>

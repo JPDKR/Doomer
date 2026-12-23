@@ -5,6 +5,9 @@ namespace Doomer
 {
     public partial class SettingsForm : Form
     {
+        // The proportions the icons' size is locked to, or null while both boxes can be edited.
+        private AspectRatio? _iconsRatio;
+
         public SettingsForm()
         {
             InitializeComponent();
@@ -36,6 +39,7 @@ namespace Doomer
             txtIWadTnt.Text = iwads.Tnt;
             txtIWadPlutonia.Text = iwads.Plutonia;
 
+            chkKeepAspectRatio.Checked = icons.KeepAspectRatio;
             ShowIcons(icons);
 
             cmbLanguage.Items.Add(Strings.LanguageSystem);
@@ -51,9 +55,51 @@ namespace Doomer
 
         private void ShowIcons(IconsSettings icons)
         {
+            UnlockIconsRatio();
             nudWidth.Value = Math.Clamp(icons.Width, (int)nudWidth.Minimum, (int)nudWidth.Maximum);
             nudHeight.Value = Math.Clamp(icons.Height, (int)nudHeight.Minimum, (int)nudHeight.Maximum);
             nudPadding.Value = Math.Clamp(icons.Padding, (int)nudPadding.Minimum, (int)nudPadding.Maximum);
+
+            if (chkKeepAspectRatio.Checked)
+                LockIconsRatio();
+        }
+
+        // Locks the size to the proportions it has now: only the width can be edited, within the widths
+        // whose height also fits its box.
+        private void LockIconsRatio()
+        {
+            var ratio = new AspectRatio((int)nudWidth.Value, (int)nudHeight.Value);
+            var (min, max) = ratio.WidthRange((int)nudHeight.Minimum, (int)nudHeight.Maximum);
+
+            nudWidth.Minimum = min;
+            nudWidth.Maximum = max;
+            nudHeight.Enabled = false;
+            _iconsRatio = ratio;
+        }
+
+        private void UnlockIconsRatio()
+        {
+            _iconsRatio = null;
+            nudWidth.Minimum = nudHeight.Minimum;
+            nudWidth.Maximum = nudHeight.Maximum;
+            nudHeight.Enabled = true;
+        }
+
+        private void ChkKeepAspectRatio_CheckedChanged(object? sender, EventArgs e)
+        {
+            if (chkKeepAspectRatio.Checked)
+                LockIconsRatio();
+            else
+                UnlockIconsRatio();
+        }
+
+        // Follows the text rather than the value, which only changes once the box loses the focus. A width
+        // still being typed (the "1" of "150") is out of range and leaves the height as it is.
+        private void NudWidth_TextChanged(object? sender, EventArgs e)
+        {
+            if (_iconsRatio is { } ratio && int.TryParse(nudWidth.Text, out var width) &&
+                width >= nudWidth.Minimum && width <= nudWidth.Maximum)
+                nudHeight.Value = ratio.HeightFor(width);
         }
 
         // Puts the icons' original size and padding back in the boxes; nothing is saved until Save.
@@ -79,6 +125,7 @@ namespace Doomer
             lblIconsHeight.Text = Strings.LabelHeight;
             lblIconsPadding.Text = Strings.LabelPadding;
             btnResetIcons.Text = Strings.ResetIconsButton;
+            chkKeepAspectRatio.Text = Strings.KeepAspectRatioLabel;
             grpInterface.Text = Strings.GroupInterface;
             lblLanguage.Text = Strings.LabelLanguage;
             btnBrowseExe.Text = btnBrowseDSDAExe.Text = btnBrowseBatchs.Text =
@@ -90,6 +137,9 @@ namespace Doomer
 
         private void SaveSettings()
         {
+            // Read before the height: reading it commits a width still being typed, which can change the height.
+            var iconsWidth = (int)nudWidth.Value;
+
             var root = new AppSettingsRoot
             {
                 Ports = new PortsSettings
@@ -133,9 +183,10 @@ namespace Doomer
                     Language = SelectedLanguage,
                     Icons = new IconsSettings
                     {
-                        Width = (int)nudWidth.Value,
+                        Width = iconsWidth,
                         Height = (int)nudHeight.Value,
-                        Padding = (int)nudPadding.Value
+                        Padding = (int)nudPadding.Value,
+                        KeepAspectRatio = chkKeepAspectRatio.Checked
                     }
                 }
             };

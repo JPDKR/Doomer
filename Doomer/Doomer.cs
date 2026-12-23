@@ -248,7 +248,7 @@ namespace Doomer
             }
         }
 
-        private record WadEntry(string File, string Name, Bitmap? Icon, bool HasWikiPage);
+        private record WadEntry(string File, string Name, Bitmap? Icon, Color? IconColor, bool HasWikiPage);
 
         // Reads the batch files and decodes their icons off the UI thread, then builds the buttons.
         // A newer call cancels an older one still running, so only the latest result is shown.
@@ -308,8 +308,9 @@ namespace Doomer
                 foreach (var file in Directory.GetFiles(batches.Path, $"*{batches.Extension}"))
                 {
                     token.ThrowIfCancellationRequested();
+                    var icon = LoadIcon(BatchFileService.GetImagePath(file, images), iconSize);
                     entries.Add(new WadEntry(file, Path.GetFileNameWithoutExtension(file),
-                        LoadIcon(BatchFileService.GetImagePath(file, images), iconSize), ReadWikiUrl(file) is not null));
+                        icon, icon is null ? null : DominantColorService.Find(icon), ReadWikiUrl(file) is not null));
                 }
             }
             catch
@@ -382,12 +383,13 @@ namespace Doomer
                 AccessibleName = entry.Name,
                 Margin = new Padding(_iconsSettings.Padding),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Theme.Input,
+                // The icon's main color fills what the image leaves free.
+                BackColor = entry.IconColor ?? Theme.Input,
                 ForeColor = Theme.Text,
                 Cursor = Cursors.Hand,
             };
 
-            boton.FlatAppearance.MouseOverBackColor = Theme.WadButtonHover;
+            boton.FlatAppearance.MouseOverBackColor = entry.IconColor is { } color ? Theme.Lighten(color) : Theme.WadButtonHover;
             ApplyMarkStyle(boton);
             boton.ContextMenuStrip = BuildWadContextMenu(boton);
 

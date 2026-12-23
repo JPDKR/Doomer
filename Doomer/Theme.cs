@@ -93,6 +93,10 @@ namespace Doomer
             }
         }
 
+        // A quarter of the way to white, for a WAD button in its icon's color with the mouse over it.
+        public static Color Lighten(Color color) => Color.FromArgb(
+            color.R + (255 - color.R) / 4, color.G + (255 - color.G) / 4, color.B + (255 - color.B) / 4);
+
         private static void StyleInput(Control control)
         {
             control.BackColor = Input;

@@ -64,6 +64,7 @@
             lblIconsPadding = new Label();
             nudPadding = new NumericUpDown();
             btnResetIcons = new Button();
+            chkKeepAspectRatio = new CheckBox();
             grpInterface = new GroupBox();
             lblLanguage = new Label();
             cmbLanguage = new ComboBox();
@@ -451,9 +452,10 @@
             grpIcons.Controls.Add(lblIconsPadding);
             grpIcons.Controls.Add(nudPadding);
             grpIcons.Controls.Add(btnResetIcons);
+            grpIcons.Controls.Add(chkKeepAspectRatio);
             grpIcons.Location = new Point(540, 248);
             grpIcons.Name = "grpIcons";
-            grpIcons.Size = new Size(524, 66);
+            grpIcons.Size = new Size(524, 94);
             grpIcons.TabIndex = 6;
             grpIcons.TabStop = false;
             grpIcons.Text = "Icons";
@@ -476,6 +478,7 @@
             nudWidth.Size = new Size(70, 27);
             nudWidth.TabIndex = 9;
             nudWidth.Value = new decimal(new int[] { 120, 0, 0, 0 });
+            nudWidth.TextChanged += NudWidth_TextChanged;
             //
             // lblIconsHeight
             //
@@ -494,7 +497,7 @@
             nudHeight.Name = "nudHeight";
             nudHeight.Size = new Size(70, 27);
             nudHeight.TabIndex = 10;
-            nudHeight.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            nudHeight.Value = new decimal(new int[] { 90, 0, 0, 0 });
             //
             // lblIconsPadding
             //
@@ -523,11 +526,20 @@
             btnResetIcons.Text = "Reset";
             btnResetIcons.Click += BtnResetIcons_Click;
             //
+            // chkKeepAspectRatio
+            //
+            chkKeepAspectRatio.AutoSize = true;
+            chkKeepAspectRatio.Location = new Point(60, 62);
+            chkKeepAspectRatio.Name = "chkKeepAspectRatio";
+            chkKeepAspectRatio.TabIndex = 13;
+            chkKeepAspectRatio.Text = "Keep aspect ratio (the height follows the width)";
+            chkKeepAspectRatio.CheckedChanged += ChkKeepAspectRatio_CheckedChanged;
+            //
             // grpInterface
             //
             grpInterface.Controls.Add(lblLanguage);
             grpInterface.Controls.Add(cmbLanguage);
-            grpInterface.Location = new Point(540, 322);
+            grpInterface.Location = new Point(540, 350);
             grpInterface.Name = "grpInterface";
             grpInterface.Size = new Size(524, 64);
             grpInterface.TabIndex = 7;
@@ -553,7 +565,7 @@
             //
             // btnCancel
             //
-            btnCancel.Location = new Point(878, 412);
+            btnCancel.Location = new Point(878, 440);
             btnCancel.Name = "btnCancel";
             btnCancel.Size = new Size(90, 30);
             btnCancel.TabIndex = 12;
@@ -562,7 +574,7 @@
             //
             // btnSave
             //
-            btnSave.Location = new Point(974, 412);
+            btnSave.Location = new Point(974, 440);
             btnSave.Name = "btnSave";
             btnSave.Size = new Size(90, 30);
             btnSave.TabIndex = 13;
@@ -573,7 +585,7 @@
             //
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1072, 454);
+            ClientSize = new Size(1072, 482);
             Controls.Add(grpGZDoom);
             Controls.Add(grpDSDADoom);
             Controls.Add(grpBatchs);
@@ -654,6 +666,7 @@
         private Label lblIconsPadding;
         private NumericUpDown nudPadding;
         private Button btnResetIcons;
+        private CheckBox chkKeepAspectRatio;
         private GroupBox grpInterface;
         private Label lblLanguage;
         private ComboBox cmbLanguage;

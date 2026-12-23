@@ -300,8 +300,10 @@ namespace Doomer.Options
     public class IconsSettings
     {
         public int Width { get; set; } = 120;
-        public int Height { get; set; } = 100;
+        public int Height { get; set; } = 90;
         public int Padding { get; set; } = 5;
+        // Whether Settings keeps the height in proportion when the width is changed.
+        public bool KeepAspectRatio { get; set; } = true;
     }
 
     // The "General" section of settings from 1.5 and earlier, only read when migrating them.

@@ -48,7 +48,7 @@ namespace Doomer.Tests
             await Assert.ThrowsAsync<HttpRequestException>(() => ImageDownloadService.DownloadAsync(server.Url));
 
             // The partial file isn't left in the temp folder.
-            Assert.Empty(Directory.GetFiles(Path.GetTempPath()).Where(f => !before.Contains(f) && f.Contains("Doomer", StringComparison.OrdinalIgnoreCase)));
+            Assert.DoesNotContain(Directory.GetFiles(Path.GetTempPath()), f => !before.Contains(f) && f.Contains("Doomer", StringComparison.OrdinalIgnoreCase));
         }
 
         private static void Write(HttpListenerResponse response, int size, bool sendLength)

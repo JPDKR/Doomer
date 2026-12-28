@@ -79,6 +79,9 @@ namespace Doomer.Forms
             sortToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
             UpdateSortMenu();
 
+            viewToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
+            UpdateViewMenu();
+
             foreach (ToolStripItem item in menuStrip1.Items)
                 item.ForeColor = Theme.Text;
 
@@ -115,11 +118,11 @@ namespace Doomer.Forms
             sortToolStripMenuItem.Text = Strings.MenuSort;
             sortByNameToolStripMenuItem.Text = Strings.MenuSortByName;
             sortByLastPlayedToolStripMenuItem.Text = Strings.MenuSortByLastPlayed;
+            viewToolStripMenuItem.Text = Strings.MenuView;
+            favoritesOnlyToolStripMenuItem.Text = Strings.MenuFavoritesOnly;
             favoritesOnlyToolStripMenuItem.ToolTipText = Strings.MenuFavoritesOnlyTooltip;
+            hideCompletedToolStripMenuItem.Text = Strings.MenuHideCompleted;
             hideCompletedToolStripMenuItem.ToolTipText = Strings.MenuHideCompletedTooltip;
-            hideCompletedToolStripMenuItem.Tag = Theme.Completed;
-            UpdateFavoritesOnlyItem();
-            UpdateHideCompletedItem();
 
             if (_pendingUpdate is not null)
                 ShowPendingUpdate(_pendingUpdate);
@@ -603,32 +606,74 @@ namespace Doomer.Forms
         {
             // Applied even if saving fails, like the sort order.
             TrySaveLibrary(() => _library.SetFavoritesOnly(!_library.FavoritesOnly));
-            UpdateFavoritesOnlyItem();
+            UpdateViewMenu();
             ApplyFilter();
         }
 
-        // A filled gold star while only the favorites are listed, an empty one otherwise.
-        private void UpdateFavoritesOnlyItem()
+        // View itself is checked (which turns it gold) while either filter is on, so it shows with the menu closed.
+        private void UpdateViewMenu()
         {
-            var on = _library.FavoritesOnly;
-            favoritesOnlyToolStripMenuItem.Checked = on;
-            favoritesOnlyToolStripMenuItem.Text = (on ? "★ " : "☆ ") + Strings.MenuFavoritesOnly;
+            favoritesOnlyToolStripMenuItem.Checked = _library.FavoritesOnly;
+            hideCompletedToolStripMenuItem.Checked = _library.HideCompleted;
+            viewToolStripMenuItem.Checked = _library.FavoritesOnly || _library.HideCompleted;
         }
 
         private void HideCompletedToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // Applied even if saving fails, like the favorites filter.
             TrySaveLibrary(() => _library.SetHideCompleted(!_library.HideCompleted));
-            UpdateHideCompletedItem();
+            UpdateViewMenu();
             ApplyFilter();
         }
 
-        // A green checked box while the completed WADs are hidden, an empty one otherwise.
-        private void UpdateHideCompletedItem()
+        // Every WAD loaded, including those the search or a filter hides.
+        private List<string> AllWadNames() => [.. flowLayoutPanel1.Controls.Cast<Control>().Select(c => c.Name)];
+
+        // Once every WAD is marked, the option unmarks them all instead.
+        private void ViewToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
-            var on = _library.HideCompleted;
-            hideCompletedToolStripMenuItem.Checked = on;
-            hideCompletedToolStripMenuItem.Text = (on ? "☑ " : "☐ ") + Strings.MenuHideCompleted;
+            var names = AllWadNames();
+            var any = names.Count > 0;
+
+            markAllFavoritesToolStripMenuItem.Enabled = any;
+            markAllFavoritesToolStripMenuItem.Text = any && names.All(_library.IsFavorite)
+                ? Strings.MenuUnmarkAllFavorites : Strings.MenuMarkAllFavorites;
+            markAllCompletedToolStripMenuItem.Enabled = any;
+            markAllCompletedToolStripMenuItem.Text = any && names.All(_library.IsCompleted)
+                ? Strings.MenuUnmarkAllCompleted : Strings.MenuMarkAllCompleted;
+        }
+
+        private void MarkAllFavoritesToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            var names = AllWadNames();
+            var mark = !names.All(_library.IsFavorite);
+
+            if (ConfirmMarkAll(mark ? Strings.MarkAllFavoritesConfirm : Strings.UnmarkAllFavoritesConfirm, names.Count))
+                MarkAll(() => _library.SetFavorites(names, mark));
+        }
+
+        private void MarkAllCompletedToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            var names = AllWadNames();
+            var mark = !names.All(_library.IsCompleted);
+
+            if (ConfirmMarkAll(mark ? Strings.MarkAllCompletedConfirm : Strings.UnmarkAllCompletedConfirm, names.Count))
+                MarkAll(() => _library.SetCompleted(names, mark));
+        }
+
+        // Asked first, since the marks each WAD had before can't be brought back.
+        private bool ConfirmMarkAll(string question, int count) =>
+            MessageBox.Show(this, string.Format(question, count), Strings.MarkAllTitle, MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+
+        private void MarkAll(Action change)
+        {
+            TrySaveLibrary(change);
+
+            foreach (var boton in flowLayoutPanel1.Controls.OfType<Button>())
+                ApplyMarkStyle(boton);
+
+            ApplyFilter();
         }
 
         // The library changes in memory before it's written, so a failed save only loses it on restart.

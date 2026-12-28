@@ -586,6 +586,44 @@ WAD buttons will show text instead of icons. Save anyway?</value>
     <value>Couldn't open the Doom Wiki page:
 {0}</value>
   </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="MenuMarkAllFavorites" xml:space="preserve">
+    <value>Mark all as favorites</value>
+  </data>
+  <data name="MenuUnmarkAllFavorites" xml:space="preserve">
+    <value>Unmark all as favorites</value>
+  </data>
+  <data name="MenuMarkAllCompleted" xml:space="preserve">
+    <value>Mark all as completed</value>
+  </data>
+  <data name="MenuUnmarkAllCompleted" xml:space="preserve">
+    <value>Unmark all as completed</value>
+  </data>
+  <data name="MarkAllTitle" xml:space="preserve">
+    <value>Mark all WADs</value>
+  </data>
+  <data name="MarkAllFavoritesConfirm" xml:space="preserve">
+    <value>Mark all your WADs ({0}) as favorites?
+
+This can't be undone.</value>
+  </data>
+  <data name="UnmarkAllFavoritesConfirm" xml:space="preserve">
+    <value>Unmark all your WADs ({0}) as favorites?
+
+This can't be undone.</value>
+  </data>
+  <data name="MarkAllCompletedConfirm" xml:space="preserve">
+    <value>Mark all your WADs ({0}) as completed?
+
+This can't be undone.</value>
+  </data>
+  <data name="UnmarkAllCompletedConfirm" xml:space="preserve">
+    <value>Unmark all your WADs ({0}) as completed?
+
+This can't be undone.</value>
+  </data>
   <data name="MenuFavoritesOnly" xml:space="preserve">
     <value>Favorites</value>
   </data>
@@ -597,7 +635,7 @@ WAD buttons will show text instead of icons. Save anyway?</value>
   </data>
   <data name="NoFavoritesYet" xml:space="preserve">
     <value>You have no favorite WADs yet.
-Turn off ★ Favorites to list all your WADs, then mark some with the star in their corner or from their right-click menu.</value>
+Turn off View > Favorites to list all your WADs, then mark some with the star in their corner or from their right-click menu.</value>
   </data>
   <data name="NoFavoriteMatchesSearch" xml:space="preserve">
     <value>No favorite WAD matches the search.</value>
@@ -619,11 +657,11 @@ Turn off ★ Favorites to list all your WADs, then mark some with the star in th
   </data>
   <data name="AllCompleted" xml:space="preserve">
     <value>You've completed all your WADs!
-Turn off ☑ Hide completed to list them.</value>
+Turn off View > Hide completed to list them.</value>
   </data>
   <data name="AllFavoritesCompleted" xml:space="preserve">
     <value>You've completed all your favorite WADs!
-Turn off ☑ Hide completed or ★ Favorites to list more WADs.</value>
+Turn off Hide completed or Favorites in the View menu to list more WADs.</value>
   </data>
   <data name="MenuPlayCount" xml:space="preserve">
     <value>Times played...</value>

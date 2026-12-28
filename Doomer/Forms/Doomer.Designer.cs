@@ -26,8 +26,12 @@ namespace Doomer.Forms
             sortToolStripMenuItem = new ToolStripMenuItem();
             sortByNameToolStripMenuItem = new ToolStripMenuItem();
             sortByLastPlayedToolStripMenuItem = new ToolStripMenuItem();
+            viewToolStripMenuItem = new ToolStripMenuItem();
             favoritesOnlyToolStripMenuItem = new ToolStripMenuItem();
             hideCompletedToolStripMenuItem = new ToolStripMenuItem();
+            viewToolStripSeparator = new ToolStripSeparator();
+            markAllFavoritesToolStripMenuItem = new ToolStripMenuItem();
+            markAllCompletedToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             txtSearch = new ToolStripTextBox();
             clearSearchToolStripMenuItem = new ToolStripMenuItem();
@@ -57,7 +61,7 @@ namespace Doomer.Forms
             // menuStrip1
             //
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, refreshListToolStripMenuItem, sortToolStripMenuItem, favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem, settingsToolStripMenuItem, txtSearch, clearSearchToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, viewToolStripMenuItem, sortToolStripMenuItem, refreshListToolStripMenuItem, settingsToolStripMenuItem, txtSearch, clearSearchToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.ShowItemToolTips = true;
@@ -101,20 +105,47 @@ namespace Doomer.Forms
             sortByLastPlayedToolStripMenuItem.Text = "By last played";
             sortByLastPlayedToolStripMenuItem.Click += SortByLastPlayedToolStripMenuItem_Click;
             //
+            // viewToolStripMenuItem
+            // 
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem, viewToolStripSeparator, markAllFavoritesToolStripMenuItem, markAllCompletedToolStripMenuItem });
+            viewToolStripMenuItem.Name = "viewToolStripMenuItem";
+            viewToolStripMenuItem.Size = new Size(44, 23);
+            viewToolStripMenuItem.Text = "View";
+            viewToolStripMenuItem.DropDownOpening += ViewToolStripMenuItem_DropDownOpening;
+            // 
             // favoritesOnlyToolStripMenuItem
             //
             favoritesOnlyToolStripMenuItem.Name = "favoritesOnlyToolStripMenuItem";
-            favoritesOnlyToolStripMenuItem.Size = new Size(84, 23);
-            favoritesOnlyToolStripMenuItem.Text = "☆ Favorites";
+            favoritesOnlyToolStripMenuItem.Size = new Size(180, 24);
+            favoritesOnlyToolStripMenuItem.Text = "Favorites";
             favoritesOnlyToolStripMenuItem.Click += FavoritesOnlyToolStripMenuItem_Click;
             //
             // hideCompletedToolStripMenuItem
             //
             hideCompletedToolStripMenuItem.Name = "hideCompletedToolStripMenuItem";
-            hideCompletedToolStripMenuItem.Size = new Size(130, 23);
-            hideCompletedToolStripMenuItem.Text = "☐ Hide completed";
+            hideCompletedToolStripMenuItem.Size = new Size(180, 24);
+            hideCompletedToolStripMenuItem.Text = "Hide completed";
             hideCompletedToolStripMenuItem.Click += HideCompletedToolStripMenuItem_Click;
             //
+            // viewToolStripSeparator
+            // 
+            viewToolStripSeparator.Name = "viewToolStripSeparator";
+            viewToolStripSeparator.Size = new Size(177, 6);
+            // 
+            // markAllFavoritesToolStripMenuItem
+            // 
+            markAllFavoritesToolStripMenuItem.Name = "markAllFavoritesToolStripMenuItem";
+            markAllFavoritesToolStripMenuItem.Size = new Size(180, 24);
+            markAllFavoritesToolStripMenuItem.Text = "Mark all as favorites";
+            markAllFavoritesToolStripMenuItem.Click += MarkAllFavoritesToolStripMenuItem_Click;
+            // 
+            // markAllCompletedToolStripMenuItem
+            // 
+            markAllCompletedToolStripMenuItem.Name = "markAllCompletedToolStripMenuItem";
+            markAllCompletedToolStripMenuItem.Size = new Size(180, 24);
+            markAllCompletedToolStripMenuItem.Text = "Mark all as completed";
+            markAllCompletedToolStripMenuItem.Click += MarkAllCompletedToolStripMenuItem_Click;
+            // 
             // settingsToolStripMenuItem
             //
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
@@ -246,8 +277,12 @@ namespace Doomer.Forms
         private ToolStripMenuItem sortToolStripMenuItem;
         private ToolStripMenuItem sortByNameToolStripMenuItem;
         private ToolStripMenuItem sortByLastPlayedToolStripMenuItem;
+        private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem favoritesOnlyToolStripMenuItem;
         private ToolStripMenuItem hideCompletedToolStripMenuItem;
+        private ToolStripSeparator viewToolStripSeparator;
+        private ToolStripMenuItem markAllFavoritesToolStripMenuItem;
+        private ToolStripMenuItem markAllCompletedToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
         private ToolStripTextBox txtSearch;
         private ToolStripMenuItem clearSearchToolStripMenuItem;

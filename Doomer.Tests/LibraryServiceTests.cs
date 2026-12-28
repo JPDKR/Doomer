@@ -94,6 +94,27 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void MarkingManyWads_IsKeptAcrossRestartsAndCanBeUnmarked()
+        {
+            var library = new LibraryService(FilePath);
+            library.SetFavorite("Another", true);
+            library.SetFavorites(Wads, true);
+            library.SetCompleted(Wads, true);
+
+            var reloaded = new LibraryService(FilePath);
+
+            Assert.All(Wads, w => Assert.True(reloaded.IsFavorite(w) && reloaded.IsCompleted(w)));
+            Assert.All(Wads, w => Assert.Equal(0, reloaded.GetPlayCount(w)));
+
+            reloaded.SetFavorites(Wads, false);
+            reloaded.SetCompleted(Wads, false);
+            reloaded = new LibraryService(FilePath);
+
+            Assert.All(Wads, w => Assert.False(reloaded.IsFavorite(w) || reloaded.IsCompleted(w)));
+            Assert.True(reloaded.IsFavorite("Another"));
+        }
+
+        [Fact]
         public void Completed_IsKeptAcrossRestartsAndRenames()
         {
             var library = new LibraryService(FilePath);

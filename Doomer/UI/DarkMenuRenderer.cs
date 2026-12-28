@@ -10,11 +10,11 @@ namespace Doomer.UI
 
         protected override void OnRenderItemText(ToolStripItemTextRenderEventArgs e)
         {
-            // A checked item on the bar itself (a filter) has no check mark to show it's on, so it turns the color
-            // in its Tag, or gold. A status bar label with a color in its Tag (the version, while an update is
-            // waiting) turns that color too.
+            // A checked item on the bar itself (View, while a filter is on) has no check mark to show it, so it
+            // turns gold. A status bar label with a color in its Tag (the version, while an update is waiting)
+            // turns that color.
             e.TextColor = !e.Item.Enabled ? Theme.DisabledText
-                : e.Item is ToolStripMenuItem { Checked: true, IsOnDropDown: false } ? e.Item.Tag as Color? ?? Theme.Favorite
+                : e.Item is ToolStripMenuItem { Checked: true, IsOnDropDown: false } ? Theme.Favorite
                 : e.Item is ToolStripStatusLabel { Tag: Color statusColor } ? statusColor
                 : Theme.Text;
             base.OnRenderItemText(e);

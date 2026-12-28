@@ -117,6 +117,27 @@ namespace Doomer.Services
             Save();
         }
 
+        // Many WADs at once, saving a single time.
+        public void SetFavorites(IEnumerable<string> names, bool favorite)
+        {
+            if (favorite)
+                _favorites.UnionWith(names);
+            else
+                _favorites.ExceptWith(names);
+
+            Save();
+        }
+
+        public void SetCompleted(IEnumerable<string> names, bool completed)
+        {
+            if (completed)
+                _completed.UnionWith(names);
+            else
+                _completed.ExceptWith(names);
+
+            Save();
+        }
+
         // Records when it was played. A WAD whose count is 0 starts at 1, since it's now been played at least
         // once; any other count is left for the user to set by hand.
         public void MarkPlayed(string name, DateTime when)

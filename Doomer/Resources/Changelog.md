@@ -2,6 +2,9 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.22.1 - 2026-12-29
+- The installer is also in Spanish.
+
 ## 1.22.0 - 2026-12-29
 - Doomer keeps how long you've played each WAD. It shows when the mouse is over it, and the list can be sorted by it.
 - Doomer no longer freezes while it moves a large WAD to another drive.

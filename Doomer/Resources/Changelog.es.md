@@ -2,6 +2,9 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.20.0 - 2026-12-29
+- Nuevo filtro en el menú Ver para mostrar solo los WADs con página de Doom Wiki.
+
 ## 1.19.1 - 2026-12-29
 - Si el archivo de favoritos e historial está dañado, se copia antes de guardar algo encima, y se avisa.
 - Abrir Doomer cuando ya está abierto muestra su ventana en lugar de abrir una segunda, que podía hacer perder cambios.

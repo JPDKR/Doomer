@@ -2,6 +2,9 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.20.0 - 2026-12-29
+- New filter in the View menu to list only the WADs with a Doom Wiki page.
+
 ## 1.19.1 - 2026-12-29
 - A damaged favorites and play history file is copied before anything is saved over it, and you're told about it.
 - Opening Doomer while it's already open shows its window instead of opening a second one, which could lose changes.

@@ -85,6 +85,7 @@ namespace Doomer.Tests
             library.SetSortOrder(WadSortOrder.LastPlayed);
             library.SetFavoritesOnly(true);
             library.SetHideCompleted(true);
+            library.SetWikiOnly(true);
             library.SetFavorite("Sigil", true);
             library.MarkPlayed("Sunlust", new DateTime(2026, 10, 21, 18, 30, 0, DateTimeKind.Utc));
 
@@ -93,6 +94,7 @@ namespace Doomer.Tests
             Assert.Equal(WadSortOrder.LastPlayed, reloaded.SortOrder);
             Assert.True(reloaded.FavoritesOnly);
             Assert.True(reloaded.HideCompleted);
+            Assert.True(reloaded.WikiOnly);
             Assert.True(reloaded.IsFavorite("SIGIL"));
             Assert.Equal(new DateTime(2026, 10, 21, 18, 30, 0, DateTimeKind.Utc), reloaded.GetLastPlayed("sunlust"));
             Assert.False(File.Exists(FilePath + ".tmp"));
@@ -273,6 +275,7 @@ namespace Doomer.Tests
 
             Assert.False(library.FavoritesOnly);
             Assert.False(library.HideCompleted);
+            Assert.False(library.WikiOnly);
             Assert.True(library.IsFavorite("Sigil"));
         }
 

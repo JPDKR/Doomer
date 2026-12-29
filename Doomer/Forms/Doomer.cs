@@ -126,6 +126,8 @@ namespace Doomer.Forms
             viewToolStripMenuItem.Text = Strings.MenuView;
             favoritesOnlyToolStripMenuItem.Text = Strings.MenuFavoritesOnly;
             favoritesOnlyToolStripMenuItem.ToolTipText = Strings.MenuFavoritesOnlyTooltip;
+            wikiOnlyToolStripMenuItem.Text = Strings.MenuWikiOnly;
+            wikiOnlyToolStripMenuItem.ToolTipText = Strings.MenuWikiOnlyTooltip;
             hideCompletedToolStripMenuItem.Text = Strings.MenuHideCompleted;
             hideCompletedToolStripMenuItem.ToolTipText = Strings.MenuHideCompletedTooltip;
             helpToolStripMenuItem.Text = Strings.MenuHelp;
@@ -488,11 +490,15 @@ namespace Doomer.Forms
             var filter = txtSearch.Text;
             var favoritesOnly = _library.FavoritesOnly;
             var hideCompleted = _library.HideCompleted;
+            var wikiOnly = _library.WikiOnly;
             int count = 0;
 
-            // Whether a WAD gets past the favorites and completed filters, regardless of the search.
+            bool HasWikiPage(Control c) => c.Tag is string path && _wikiPages.Contains(path);
+
+            // Whether a WAD gets past the View menu's filters, regardless of the search.
             bool PassesFilters(Control c) =>
-                (!favoritesOnly || _library.IsFavorite(c.Name)) && (!hideCompleted || !_library.IsCompleted(c.Name));
+                (!favoritesOnly || _library.IsFavorite(c.Name)) && (!hideCompleted || !_library.IsCompleted(c.Name)) &&
+                (!wikiOnly || HasWikiPage(c));
 
             flowLayoutPanel1.SuspendLayout();
             foreach (Control control in flowLayoutPanel1.Controls)
@@ -507,17 +513,23 @@ namespace Doomer.Forms
             var filters = new List<string>();
             if (favoritesOnly)
                 filters.Add(Strings.StatusFavoritesOnly);
+            if (wikiOnly)
+                filters.Add(Strings.StatusWikiOnly);
             if (hideCompleted)
                 filters.Add(Strings.StatusCompletedHidden);
             if (filters.Count > 0)
                 loaded += $" ({string.Join(", ", filters)})";
             lblStatus.Text = $"  {loaded}   |   {_folders.Batches.Path}";
 
-            // With a filter on, an empty window says why and how to get out of it. Hiding the completed WADs
-            // of an empty list has nothing to explain, though.
+            // With a filter on, an empty window says why and how to get out of it. In an empty list, though, hiding
+            // the completed WADs or those without a page has nothing to explain.
             var wads = flowLayoutPanel1.Controls.Cast<Control>().ToList();
-            lblEmpty.Visible = count == 0 && (favoritesOnly || (hideCompleted && wads.Count > 0));
-            if (lblEmpty.Visible)
+            lblEmpty.Visible = count == 0 && (favoritesOnly || ((hideCompleted || wikiOnly) && wads.Count > 0));
+            if (lblEmpty.Visible && wikiOnly && wads.Count > 0)
+            {
+                lblEmpty.Text = wads.Any(HasWikiPage) ? Strings.NoWikiWadMatches : Strings.NoWikiPagesYet;
+            }
+            else if (lblEmpty.Visible)
             {
                 var anyPasses = wads.Any(PassesFilters);
                 var anyFavorite = wads.Any(c => _library.IsFavorite(c.Name));
@@ -639,18 +651,27 @@ namespace Doomer.Forms
             ApplyFilter();
         }
 
-        // View itself is checked (which turns it gold) while either filter is on, so it shows with the menu closed.
+        // View itself is checked (which turns it gold) while any filter is on, so it shows with the menu closed.
         private void UpdateViewMenu()
         {
             favoritesOnlyToolStripMenuItem.Checked = _library.FavoritesOnly;
             hideCompletedToolStripMenuItem.Checked = _library.HideCompleted;
-            viewToolStripMenuItem.Checked = _library.FavoritesOnly || _library.HideCompleted;
+            viewToolStripMenuItem.Checked = _library.FavoritesOnly || _library.WikiOnly || _library.HideCompleted;
+            wikiOnlyToolStripMenuItem.Checked = _library.WikiOnly;
         }
 
         private void HideCompletedToolStripMenuItem_Click(object sender, EventArgs e)
         {
             // Applied even if saving fails, like the favorites filter.
             TrySaveLibrary(() => _library.SetHideCompleted(!_library.HideCompleted));
+            UpdateViewMenu();
+            ApplyFilter();
+        }
+
+        private void WikiOnlyToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            // Applied even if saving fails, like the favorites filter.
+            TrySaveLibrary(() => _library.SetWikiOnly(!_library.WikiOnly));
             UpdateViewMenu();
             ApplyFilter();
         }
@@ -985,6 +1006,10 @@ namespace Doomer.Forms
                 _wikiPages.Remove(filePath);
 
             boton.Invalidate();
+
+            // A WAD whose page is removed while only the ones with a page are listed goes away.
+            if (_library.WikiOnly)
+                ApplyFilter();
         }
 
         // Copies the batch, and its icon if it has one, under a new name, e.g. to try the same WAD

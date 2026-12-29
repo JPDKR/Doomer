@@ -198,7 +198,7 @@ git tag v1.1.0
 git push origin v1.1.0
 ```
 
-The `Release` workflow builds the installer for that version and attaches it to a new GitHub release.
+The `Release` workflow builds the installer for that version and attaches it to a new GitHub release. It stops before building anything if either changelog has no entry for that version; add it, then delete the tag (`git push --delete origin v1.1.0` and `git tag -d v1.1.0`) and push it again.
 
 ## Roadmap
 

@@ -20,8 +20,10 @@ namespace Doomer.Services
     {
         // Returns false with the reason when the batch can't be saved as it is. Every such check comes before
         // the confirmations, so the user is never asked something only to be told it can't be saved anyway.
+        // isRunning tells whether a batch's game is open, when it can't be replaced: cmd is still reading it.
         public static bool TryPlan(BatchDraft draft, PortsSettings ports, FoldersSettings folders,
-            [NotNullWhen(true)] out BatchPlan? plan, out string error)
+            [NotNullWhen(true)] out BatchPlan? plan, out string error,
+            Func<string, bool>? isRunning = null)
         {
             plan = null;
 
@@ -53,6 +55,9 @@ namespace Doomer.Services
             // Renaming never replaces another batch; only a new one can, after asking.
             if (renaming && File.Exists(path) && !string.Equals(path, draft.EditingPath, StringComparison.OrdinalIgnoreCase))
                 return Fail(string.Format(Strings.BatchNameTaken, fileName), out error);
+
+            if (draft.EditingPath is null && File.Exists(path) && isRunning?.Invoke(path) == true)
+                return Fail(string.Format(Strings.BatchInUse, fileName), out error);
 
             if (port == SourcePort.DSDADoom && BatchFileService.RequiresGZDoom(wad, extraFiles))
                 return Fail(Strings.DSDADoomNoPackages, out error);

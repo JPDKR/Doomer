@@ -137,6 +137,17 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void TryPlan_RefusesToOverwriteABatchWhoseGameIsOpen()
+        {
+            var running = CreateFile("batchs\\Sigil.bat");
+
+            Assert.False(BatchPlanService.TryPlan(Draft(), _ports, _folders, out _, out var error, path => path == running));
+            Assert.Equal(Text("BatchInUse", "Sigil"), error);
+
+            Assert.True(BatchPlanService.TryPlan(Draft(fileName: "Sigil II"), _ports, _folders, out _, out _, path => path == running));
+        }
+
+        [Fact]
         public void TryPlan_AsksBeforeOverwritingAnotherBatch()
         {
             CreateFile("batchs\\Sigil.bat");

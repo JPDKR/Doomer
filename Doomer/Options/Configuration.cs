@@ -34,8 +34,8 @@ namespace Doomer.Options
 
         static AppConfiguration() => Load();
 
-        // A file that isn't valid JSON or holds a value of the wrong type (it can be edited by hand) leaves the
-        // defaults in place instead of keeping the app from starting, so it can still be fixed from Settings.
+        // A file that can't be opened, isn't valid JSON or holds a value of the wrong type (it can be edited by hand)
+        // leaves the defaults in place instead of keeping the app from starting, so it can still be fixed from Settings.
         public static void Load()
         {
             try
@@ -43,7 +43,8 @@ namespace Doomer.Options
                 LoadFile();
                 LoadError = null;
             }
-            catch (Exception ex) when (ex is InvalidDataException or FormatException or InvalidOperationException or JsonException)
+            catch (Exception ex) when (ex is InvalidDataException or FormatException or InvalidOperationException or JsonException or
+                IOException or UnauthorizedAccessException)
             {
                 var defaults = new AppSettingsRoot();
                 Ports = defaults.Ports;

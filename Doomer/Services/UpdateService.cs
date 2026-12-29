@@ -88,17 +88,6 @@ namespace Doomer.Services
             return hex.Length == 64 && hex.All(char.IsAsciiHexDigit) ? hex.ToLowerInvariant() : null;
         }
 
-        private static void TryDeleteFolder(string folder)
-        {
-            try
-            {
-                Directory.Delete(folder, recursive: true);
-            }
-            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-            {
-            }
-        }
-
         public static bool HasSha256(string path, string expectedSha256)
         {
             using var stream = File.OpenRead(path);
@@ -116,7 +105,7 @@ namespace Doomer.Services
                 throw new InvalidDataException(Strings.UpdateChecksumMissing);
 
             // A folder of its own, so a file left over in the temp folder with the same name is never run.
-            var folder = Directory.CreateTempSubdirectory("Doomer-update-").FullName;
+            var folder = TempFileService.CreateUpdateFolder();
             var path = Path.Combine(folder, Path.GetFileName(update.InstallerName));
 
             try
@@ -136,7 +125,7 @@ namespace Doomer.Services
             }
             catch
             {
-                TryDeleteFolder(folder);
+                TempFileService.TryDeleteFolder(folder);
                 throw;
             }
 

@@ -49,6 +49,29 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void DeleteLeftovers_RemovesOnlyOldUpdateFolders()
+        {
+            var now = DateTime.UtcNow;
+            var old = CreateFolder("Doomer-update-old", now.AddDays(-2));
+            var recent = CreateFolder("Doomer-update-recent", now.AddHours(-1));
+            var other = CreateFolder("Other-update-old", now.AddDays(-2));
+
+            TempFileService.DeleteLeftovers(_folder, TimeSpan.FromDays(1), now);
+
+            Assert.False(Directory.Exists(old));
+            Assert.True(Directory.Exists(recent));
+            Assert.True(Directory.Exists(other));
+        }
+
+        private string CreateFolder(string name, DateTime lastWriteUtc)
+        {
+            var path = Directory.CreateDirectory(Path.Combine(_folder, name)).FullName;
+            File.WriteAllText(Path.Combine(path, "DoomerSetup-1.0.0.exe"), name);
+            Directory.SetLastWriteTimeUtc(path, lastWriteUtc);
+            return path;
+        }
+
+        [Fact]
         public void TryDelete_IgnoresAFileThatIsAlreadyGone()
         {
             TempFileService.TryDelete(Path.Combine(_folder, "missing.png"));

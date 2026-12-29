@@ -123,6 +123,10 @@ On the selected WAD (it gets a white ring once you use the keyboard):
 
 In the batch form and in Settings, **Enter** saves and **Esc** closes without saving.
 
+### If something goes wrong
+
+An error Doomer didn't expect is saved, with its details, to `%AppData%\Doomer\errors.log`, and Doomer asks whether to keep going or close. The file stays on your computer (it may have paths with your user name, so check it before sharing it). Once it reaches 1 MB it's kept as `errors.old.log` and a new one is started.
+
 ### About Doomer
 
 **Help > About Doomer** shows the installed version, a link to this repository and the changes in every version. They come from `Doomer/Resources/Changelog.md` and its translation, `Changelog.es.md`, which are part of the app, so they show without a connection.
@@ -169,7 +173,7 @@ dotnet build
 dotnet test
 ```
 
-`Doomer.Tests` covers the services in `Doomer/Services`: building and parsing batch commands (including `%`, hand-written batches and their encoding), launching batches (a real hidden cmd run on a path with accents and `%`), moving WADs and undoing a failed save, extracting archives, the IWAD list, finding plugins, icons and image downloads (against a local HTTP server), favorites, play history and play counts, and the update check (including the installer's SHA-256). It also checks that every translation has all the strings.
+`Doomer.Tests` covers the services in `Doomer/Services`: building and parsing batch commands (including `%`, hand-written batches and their encoding), launching batches (a real hidden cmd run on a path with accents and `%`), moving WADs and undoing a failed save, extracting archives, the IWAD list, finding plugins, icons and image downloads (against a local HTTP server), favorites, play history and play counts, the error log, and the update check (including the installer's SHA-256). It also checks that every translation has all the strings.
 
 ## Creating an installer
 

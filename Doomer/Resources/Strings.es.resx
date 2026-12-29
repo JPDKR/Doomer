@@ -120,6 +120,28 @@ W	Abrir su página de la wiki</value>
 
 Abre Configuración para corregir la ruta.</value>
   </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Ocurrió un error inesperado:
+{0}
+
+{1}
+
+¿Quieres seguir usando Doomer? Si eliges No, se cierra.</value>
+  </data>
+  <data name="FatalError" xml:space="preserve">
+    <value>Ocurrió un error inesperado y Doomer tiene que cerrarse:
+{0}
+
+{1}</value>
+  </data>
+  <data name="ErrorLogged" xml:space="preserve">
+    <value>Los detalles se guardaron en:
+{0}</value>
+  </data>
+  <data name="ErrorNotLogged" xml:space="preserve">
+    <value>No se pudieron guardar los detalles en:
+{0}</value>
+  </data>
   <data name="ErrorTitle" xml:space="preserve">
     <value>Error</value>
   </data>

@@ -92,6 +92,62 @@ namespace Doomer.Tests
             Assert.Empty(arguments);
         }
 
+        [Theory]
+        // Arguments before the paths, or between them.
+        [InlineData("\"D:\\gz\\gzdoom.exe\" -skill 4 -iwad \"doom2.wad\" -file \"a.wad\"", SourcePort.GZDoom, "", "-skill 4")]
+        [InlineData("\"D:\\d\\dsda-doom.exe\" -complevel 9 -iwad \"doom2.wad\" -file \"a.wad\" -warp 1", SourcePort.DSDADoom, "", "-complevel 9 -warp 1")]
+        [InlineData("\"gzdoom\" -iwad \"doom2.wad\" +set name \"Doom Guy\" -file \"a.wad\" \"b.deh\"", SourcePort.GZDoom, "b.deh", "+set name \"Doom Guy\"")]
+        // Any order, no quotes, other cases.
+        [InlineData("gzdoom -FILE a.wad b.deh -IWAD doom2.wad", SourcePort.GZDoom, "b.deh", "")]
+        [InlineData("D:\\d\\dsda-doom-0.29 doom2.wad a.wad b.deh -complevel 9", SourcePort.DSDADoom, "b.deh", "-complevel 9")]
+        [InlineData("gzdoom.exe a.wad b.deh -iwad doom2.wad", SourcePort.GZDoom, "b.deh", "")]
+        // Something before the executable.
+        [InlineData("start \"\" \"D:\\d\\dsda-doom.exe\" \"doom2.wad\" \"a.wad\"", SourcePort.DSDADoom, "", "")]
+        [InlineData("@start \"My game\" /wait /d \"D:\\x\" \"D:\\my port.exe\" -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        [InlineData("cd /d \"D:\\gz\" && gzdoom -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        [InlineData("if exist \"D:\\gzdoom.exe\" \"D:\\gzdoom.exe\" -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        // Something after it.
+        [InlineData("gzdoom -iwad doom2.wad -file a.wad 2>nul & echo done", SourcePort.GZDoom, "", "2>nul & echo done")]
+        [InlineData("gzdoom -iwad doom2.wad -file a.wad > \"my log.txt\"", SourcePort.GZDoom, "", "> \"my log.txt\"")]
+        // Other lines that look like it.
+        [InlineData("copy \"D:\\a.ini\" \"D:\\b.ini\"\r\ngzdoom -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        [InlineData("rem gzdoom -iwad doom.wad -file old.wad\r\n::gzdoom -iwad doom.wad -file old.wad\r\ngzdoom -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        [InlineData("\"C:\\7z\\7z.exe\" \"x.zip\" \"y.zip\"\r\ngzdoom -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        [InlineData("echo x 2>nul\r\ndel x 2>nul & gzdoom -iwad doom2.wad -file a.wad", SourcePort.GZDoom, "", "")]
+        // One command over several lines.
+        [InlineData("gzdoom ^\r\n  -iwad doom2.wad ^\r\n  -file a.wad -skill 4", SourcePort.GZDoom, "", "-skill 4")]
+        public void TryParseCommand_UnderstandsBatchesWrittenByHand(string batch, SourcePort port, string extra, string arguments)
+        {
+            Assert.True(BatchFileService.TryParseCommand(batch, "plugins", out var foundPort, out var iwad, out var wad,
+                out var extraFiles, out var plugins, out var foundArguments));
+
+            Assert.Equal((port, "doom2", "a", extra, arguments), (foundPort, iwad, wad, string.Join(' ', extraFiles), foundArguments));
+            Assert.Empty(plugins);
+        }
+
+        [Theory]
+        [InlineData("copy \"D:\\a.wad\" \"D:\\b.wad\"")]
+        [InlineData("if exist \"a.wad\" \"b.wad\"")]
+        [InlineData("\"D:\\gz\\gzdoom.exe\" -iwad \"doom2.wad\"")]
+        [InlineData("dsda-doom \"a.wad\"")]
+        [InlineData("gzdoom -iwad")]
+        [InlineData("gzdoom ^")]
+        [InlineData("> a.txt")]
+        [InlineData("\"gzdoom -iwad doom2.wad -file a.wad")]
+        [InlineData("&& | > \" ^")]
+        [InlineData("")]
+        public void TryParseCommand_DoesntTakeAnythingElseForACommand(string batch) =>
+            Assert.False(BatchFileService.TryParseCommand(batch, "plugins", out _, out _, out _, out _, out _, out _));
+
+        [Theory]
+        [InlineData("copy \"a.ini\" \"b.ini\"\r\ngzdoom -iwad \"doom2.wad\" -file \"a.wad\"\r\npause", "copy \"a.ini\" \"b.ini\"\r\nNEW\r\npause")]
+        [InlineData("@echo off\r\n@start \"\" /wait gzdoom -iwad doom2.wad -file a.wad\r\n", "@echo off\r\n@start \"\" /wait NEW\r\n")]
+        [InlineData("cd /d D:\\gz && gzdoom -iwad doom2.wad -file a.wad", "cd /d D:\\gz && NEW")]
+        [InlineData("@echo off\r\ngzdoom ^\r\n -iwad doom2.wad ^\r\n -file a.wad\r\npause", "@echo off\r\nNEW\r\npause")]
+        [InlineData("rem gzdoom -iwad doom.wad -file old.wad\r\ngzdoom -iwad doom2.wad -file a.wad", "rem gzdoom -iwad doom.wad -file old.wad\r\nNEW")]
+        public void MergeIntoBatch_ReplacesOnlyTheCommand(string original, string expected) =>
+            Assert.Equal(expected, BatchFileService.MergeIntoBatch(original, "NEW"));
+
         [Fact]
         public void MergeIntoBatch_KeepsTheLinesDoomerDoesntWrite()
         {

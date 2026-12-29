@@ -55,7 +55,9 @@ namespace Doomer.Services
     // and every batch that loads any of them is pointed to their new place, so none is left behind.
     public static class WadMoveService
     {
-        private static readonly Regex QuotedPathPattern = new("\"(?<path>[^\"\\r\\n]*)\"", RegexOptions.Compiled);
+        // A path in a batch: anything quoted, or a word with an extension.
+        private static readonly Regex PathPattern = new(
+            "\"(?<path>[^\"\\r\\n]*)\"|(?<![^\\s])(?<path>[^\\s\"&|<>]+\\.\\w+)(?![^\\s])", RegexOptions.Compiled);
 
         // The WAD goes straight into the WADs directory, and the extra files in its folder (subfolders
         // included) keep their place relative to it. Extras elsewhere, e.g. a music WAD several batches
@@ -130,13 +132,13 @@ namespace Doomer.Services
             return applied;
         }
 
-        // Points the quoted paths of moved files in a batch command to their new place. Relative paths are
+        // Points the paths of moved files in a batch command to their new place. Relative paths are
         // resolved from the executable's folder, like the source port does. Null when nothing in it moved.
         public static string? UpdateCommand(string command, string? executable, IReadOnlyList<FileMove> moves)
         {
             var changed = false;
 
-            var updated = QuotedPathPattern.Replace(command, match =>
+            var updated = PathPattern.Replace(command, match =>
             {
                 var path = BatchFileService.ResolveWadPath(BatchFileService.UnescapePercent(match.Groups["path"].Value), executable);
 

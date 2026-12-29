@@ -32,18 +32,6 @@ namespace Doomer.Services
             "^" + Regex.Escape(Utf8CodePageLine) + "[ \\t]*(?:\\r?\\n|$)",
             RegexOptions.Compiled | RegexOptions.Multiline | RegexOptions.IgnoreCase);
 
-        // "<exe>" -iwad "<iwad>" -file "<wad>" ["<extra file>"...] ["<plugin>"] [<arguments>]. DSDA Doom takes these
-        // options too, so a batch written by hand that way is told apart by its executable's name.
-        private static readonly Regex GZDoomPattern = new(
-            "(?:(?<exe>\"[^\"]*\"|[^\\s\"]+)[ \\t]+)?-iwad \"(?<iwad>[^\"]*)\" -file \"(?<wad>[^\"]*)\"(?: \"(?<file>[^\"]*)\")*(?<arguments>[^\\r\\n]*)",
-            RegexOptions.Compiled);
-
-        // <exe> "<iwad>" "<wad>" ["<extra file>"...] [<arguments>] — the executable may or may not be quoted. On any
-        // line, so one written by hand can have others before it (@echo off, cd /d...).
-        private static readonly Regex DSDADoomPattern = new(
-            "^[ \\t]*(?:\"[^\"]*\"|\\S+)[ \\t]+\"(?<iwad>[^\"]*)\"[ \\t]+\"(?<wad>[^\"]*)\"(?:[ \\t]+\"(?<file>[^\"]*)\")*(?<arguments>[^\\r\\n]*)",
-            RegexOptions.Compiled | RegexOptions.Multiline);
-
         // The lines Doomer writes before the command, which it writes anew on every save.
         private static readonly string[] MarkerLines = [Utf8CodePageLine, PluginsFolderMarker, WikiUrlMarker];
 
@@ -298,86 +286,64 @@ namespace Doomer.Services
         }
 
         // The plugins are the last paths, under the plugins folder: the one the batch was written with, or
-        // pluginsFolder (the current setting) for batches from before that was written down. Whatever follows
-        // the paths on the command's line (e.g. -skill 4 added by hand) comes back as the arguments.
+        // pluginsFolder (the current setting) for batches from before that was written down. Whatever else is
+        // on the command's line (e.g. -skill 4 added by hand), before or after them, comes back as the arguments.
         public static bool TryParseCommand(string command, string pluginsFolder, out SourcePort port, out string iwad,
             out string wad, out List<string> extraFiles, out List<string> plugins, out string arguments)
         {
-            // Taken out first, so they're never mistaken for the command.
-            command = Utf8CodePagePattern.Replace(WikiUrlPattern.Replace(command, string.Empty), string.Empty);
-            var match = GZDoomPattern.Match(command);
-
-            if (match.Success)
+            if (BatchCommand.Find(SplitLines(command)) is not { } found)
             {
-                port = IsDSDADoom(match.Groups["exe"].Value) ? SourcePort.DSDADoom : SourcePort.GZDoom;
-                iwad = StripWadExtension(UnescapePercent(match.Groups["iwad"].Value));
-                wad = StripWadExtension(UnescapePercent(match.Groups["wad"].Value));
-                extraFiles = [.. match.Groups["file"].Captures.Select(c => UnescapePercent(c.Value))];
+                port = SourcePort.GZDoom;
+                iwad = wad = arguments = string.Empty;
+                extraFiles = [];
                 plugins = [];
-                arguments = UnescapePercent(match.Groups["arguments"].Value.Trim());
-
-                // DSDA Doom has no plugins: everything after the WAD is an extra file.
-                if (port == SourcePort.DSDADoom)
-                    return true;
-
-                var written = PluginsFolderPattern.Match(command);
-                var prefix = (written.Success ? written.Groups["folder"].Value : pluginsFolder) + "/";
-                while (extraFiles.Count > 0 && extraFiles[^1].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                {
-                    plugins.Insert(0, extraFiles[^1][prefix.Length..]);
-                    extraFiles.RemoveAt(extraFiles.Count - 1);
-                }
-
-                return true;
+                return false;
             }
 
-            match = DSDADoomPattern.Match(command);
-
-            if (match.Success)
-            {
-                port = SourcePort.DSDADoom;
-                iwad = StripWadExtension(UnescapePercent(match.Groups["iwad"].Value));
-                wad = StripWadExtension(UnescapePercent(match.Groups["wad"].Value));
-                extraFiles = [.. match.Groups["file"].Captures.Select(c => UnescapePercent(c.Value))];
-                plugins = [];
-                arguments = UnescapePercent(match.Groups["arguments"].Value.Trim());
-                return true;
-            }
-
-            port = SourcePort.GZDoom;
-            iwad = wad = arguments = string.Empty;
-            extraFiles = [];
+            // DSDA Doom takes -iwad and -file too, so then it's told apart by its executable's name.
+            port = !found.UsesOptions || BatchCommand.IsDSDADoom(found.Executable) ? SourcePort.DSDADoom : SourcePort.GZDoom;
+            iwad = StripWadExtension(UnescapePercent(found.IWad));
+            wad = StripWadExtension(UnescapePercent(found.Files[0]));
+            extraFiles = [.. found.Files.Skip(1).Select(UnescapePercent)];
             plugins = [];
-            return false;
+            arguments = UnescapePercent(found.Arguments);
+
+            // DSDA Doom has no plugins: everything after the WAD is an extra file.
+            if (port == SourcePort.DSDADoom)
+                return true;
+
+            var written = PluginsFolderPattern.Match(command);
+            var prefix = (written.Success ? written.Groups["folder"].Value : pluginsFolder) + "/";
+            while (extraFiles.Count > 0 && extraFiles[^1].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            {
+                plugins.Insert(0, extraFiles[^1][prefix.Length..]);
+                extraFiles.RemoveAt(extraFiles.Count - 1);
+            }
+
+            return true;
         }
 
-        // "E:\dsda\dsda-doom.exe", "dsda-doom", "C:\Games\DSDA Doom\dsda-doom-0.29.exe"...
-        private static bool IsDSDADoom(string executable)
-        {
-            var name = Path.GetFileName(executable.Trim('"'));
-            return name.Contains("dsda", StringComparison.OrdinalIgnoreCase) ||
-                name.Contains("prboom", StringComparison.OrdinalIgnoreCase);
-        }
+        private static List<string> SplitLines(string batch) => [.. batch.Split('\n').Select(l => l.TrimEnd('\r'))];
 
         // Puts a rebuilt batch in place of the one it was edited from, keeping the lines Doomer doesn't write itself
-        // (@echo off, cd /d, pause...) where they were around the command. Doomer's own lines (wiki page, plugins
+        // (@echo off, cd /d, pause...) where they were around the command, and what comes before it on its line. Doomer's own lines (wiki page, plugins
         // folder, code page) come from the rebuilt batch, since they may have changed. An original without a
         // command Doomer recognizes is replaced whole.
         public static string MergeIntoBatch(string original, string rebuilt)
         {
-            var kept = original.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => !IsMarkerLine(l)).ToList();
-            var commandIndex = kept.FindIndex(l => GZDoomPattern.IsMatch(l) || DSDADoomPattern.IsMatch(l));
+            var kept = SplitLines(original).Where(l => !IsMarkerLine(l)).ToList();
 
-            if (commandIndex < 0)
+            if (BatchCommand.Find(kept) is not { } command)
                 return rebuilt;
 
-            var lines = rebuilt.Split('\n').Select(l => l.TrimEnd('\r')).ToList();
+            var lines = SplitLines(rebuilt);
             var newCommandIndex = lines.FindIndex(l => !IsMarkerLine(l));
 
             if (newCommandIndex < 0)
                 return rebuilt;
 
-            kept[commandIndex] = lines[newCommandIndex];
+            kept.RemoveRange(command.FirstLine, command.LineCount);
+            kept.Insert(command.FirstLine, command.Prefix + lines[newCommandIndex]);
             return string.Join("\r\n", lines.Where(IsMarkerLine).Concat(kept));
         }
 

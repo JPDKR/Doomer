@@ -2,6 +2,9 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.21.1 - 2026-12-29
+- Doomer ya no se congela mientras mueve un WAD grande a otro disco.
+
 ## 1.21.0 - 2026-12-29
 - Eliminar el batch de un WAD lo manda a la Papelera de reciclaje, junto con su imagen.
 - Se pueden usar imágenes WebP como íconos.

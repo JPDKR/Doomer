@@ -2,6 +2,9 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.21.1 - 2026-12-29
+- Doomer no longer freezes while it moves a large WAD to another drive.
+
 ## 1.21.0 - 2026-12-29
 - Deleting a WAD's batch sends it and its icon to the Recycle Bin.
 - WebP images can be used as icons.

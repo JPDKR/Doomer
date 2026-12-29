@@ -6,6 +6,10 @@ Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los d
 - Si el archivo de favoritos e historial está dañado, se copia antes de guardar algo encima, y se avisa.
 - Abrir Doomer cuando ya está abierto muestra su ventana en lugar de abrir una segunda, que podía hacer perder cambios.
 - Un batch con "pause" ya no queda en ejecución para siempre, y se muestran sus errores.
+- Doomer arranca con la configuración predeterminada, y lo avisa, cuando no se puede abrir el archivo de configuración.
+- Los .pk7 que vienen en un archivo comprimido junto al WAD también se agregan como archivos extra.
+- No se puede guardar un batch nuevo encima de uno cuyo juego está abierto.
+- Los instaladores de actualizaciones anteriores se borran de la carpeta temporal, y actualizar la lista ya no va ocupando memoria.
 
 ## 1.19.0 - 2026-12-29
 - Nuevo menú Biblioteca con Actualizar lista, Marcar todos como favoritos y Marcar todos como completados. En Ver quedan solo los filtros.

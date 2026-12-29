@@ -6,6 +6,10 @@ Shown in Help > About Doomer. Changelog.es.md is its translation: both list the 
 - A damaged favorites and play history file is copied before anything is saved over it, and you're told about it.
 - Opening Doomer while it's already open shows its window instead of opening a second one, which could lose changes.
 - A batch with a "pause" no longer stays running forever, and its errors are shown.
+- Doomer opens with the default settings, and tells you, when the settings file can't be opened.
+- The .pk7 files that come in an archive with the WAD are added as extra files too.
+- A new batch can't be saved over one whose game is open.
+- The installers of past updates are deleted from the temp folder, and refreshing the list no longer uses up memory.
 
 ## 1.19.0 - 2026-12-29
 - New Library menu with Refresh List, Mark all as favorites and Mark all as completed. View keeps only the filters.

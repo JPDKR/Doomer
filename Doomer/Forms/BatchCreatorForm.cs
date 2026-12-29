@@ -51,10 +51,15 @@ namespace Doomer.Forms
         public BatchCreatorForm() : this(null) { }
 
         // A new batch filled in from an archive, as if it had been picked with "From archive...".
-        public static BatchCreatorForm FromArchive(string archivePath) => new() { _archiveToImport = archivePath };
+        public static BatchCreatorForm FromArchive(string archivePath, Func<string, bool> isRunning) =>
+            new(null, isRunning) { _archiveToImport = archivePath };
 
-        public BatchCreatorForm(string? existingFilePath)
+        // Whether a batch's game is open, so a new one isn't saved over it.
+        private readonly Func<string, bool>? _isRunning;
+
+        public BatchCreatorForm(string? existingFilePath, Func<string, bool>? isRunning = null)
         {
+            _isRunning = isRunning;
             InitializeComponent();
             ApplyTexts();
             _editingFilePath = existingFilePath;
@@ -727,7 +732,7 @@ namespace Doomer.Forms
             var draft = new BatchDraft(SelectedPort, txtFileName.Text, iwad, txtWad.Text, ExtraFiles, Plugins,
                 txtArguments.Text, txtImage.Text, _editingFilePath, _existingImagePath, txtWikiUrl.Text);
 
-            if (!BatchPlanService.TryPlan(draft, _ports, _folders, out var plan, out var error))
+            if (!BatchPlanService.TryPlan(draft, _ports, _folders, out var plan, out var error, _isRunning))
             {
                 MessageBox.Show(error, Strings.BatchCreationTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

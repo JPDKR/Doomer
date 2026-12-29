@@ -153,7 +153,7 @@ namespace Doomer.Forms
         {
             _instance?.OnShowRequested(ShowFromAnotherCopy);
 
-            // Images a crash left in the temp folder. It never fails, so it runs on its own in the background.
+            // Images a crash left in the temp folder, and past updates' installers. It never fails, so it runs on its own in the background.
             _ = Task.Run(() => TempFileService.DeleteLeftovers(Path.GetTempPath(), TimeSpan.FromDays(1), DateTime.UtcNow));
 
             await LoadButtonsBatchAsync();
@@ -393,6 +393,8 @@ namespace Doomer.Forms
             }
 
             flowLayoutPanel1.Controls.Clear();
+            // It keeps the buttons it has a text for, even disposed ones.
+            _wadTooltip.RemoveAll();
             _wikiPages.Clear();
             _wikiPages.UnionWith(entries.Where(e => e.HasWikiPage).Select(e => e.File));
             var order = _library.Sort(entries.Select(e => e.Name));
@@ -1255,7 +1257,7 @@ namespace Doomer.Forms
         }
 
         private async void AddBatchFileToolStripMenuItem_Click(object sender, EventArgs e) =>
-            await AddBatchAsync(new BatchCreatorForm());
+            await AddBatchAsync(new BatchCreatorForm(null, _runningBatches.Contains));
 
         private async Task AddBatchAsync(BatchCreatorForm form)
         {
@@ -1299,7 +1301,7 @@ namespace Doomer.Forms
                 return;
 
             // Explorer waits for the drop to return, so the form opens after it instead of during it.
-            BeginInvoke(async () => await AddBatchAsync(BatchCreatorForm.FromArchive(archive)));
+            BeginInvoke(async () => await AddBatchAsync(BatchCreatorForm.FromArchive(archive, _runningBatches.Contains)));
         }
 
         private async void RefreshListToolStripMenuItem_Click(object sender, EventArgs e)

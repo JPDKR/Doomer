@@ -18,7 +18,7 @@ namespace Doomer.Services
         private static readonly string[] WadExtensions = [".wad", ".pk3", ".pk7"];
 
         // What the batch loads alongside its WAD: main files first, then DeHackEd (.deh/.bex) patches.
-        private static readonly string[] MainExtraExtensions = [".wad", ".pk3"];
+        private static readonly string[] MainExtraExtensions = [".wad", ".pk3", ".pk7"];
         private static readonly string[] SecondaryExtraExtensions = [".deh", ".bex"];
 
         // "D.O.O.M..rar" -> "D.O.O.M": Windows drops trailing dots and spaces from folder names anyway.
@@ -119,7 +119,7 @@ namespace Doomer.Services
             extracted.Add(target);
         }
 
-        // The other files that came with the WAD and that the batch loads too: .wad/.pk3 files first,
+        // The other files that came with the WAD and that the batch loads too: .wad/.pk3/.pk7 files first,
         // then .deh/.bex patches, each group by name. Anything else (readmes, screenshots...) is left out.
         public static List<string> FindExtraFiles(IEnumerable<string> files, string wad)
         {

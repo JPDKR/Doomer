@@ -10,10 +10,14 @@ namespace Doomer.Services
         public static ProcessStartInfo CreateStartInfo(string batchPath) => new()
         {
             FileName = "cmd.exe",
-            // The outer quotes are stripped by cmd /c, which keeps the path's own quotes intact.
-            Arguments = $"/d /c \"\"{batchPath}\"\"",
+            // The outer quotes are stripped by cmd /c, which keeps the path's own quotes intact. A batch that ends in
+            // "pause" would exit with pause's code (0), hiding that the game failed, so cmd exits with the error level
+            // instead. The caret keeps it from being expanded before the batch runs; call expands it afterwards.
+            Arguments = $"/d /c \"\"{batchPath}\" & call exit %^errorlevel%\"",
             UseShellExecute = false,
             CreateNoWindow = true,
+            // Closed as soon as it starts (see RunAsync).
+            RedirectStandardInput = true,
             RedirectStandardError = true
         };
 
@@ -23,6 +27,9 @@ namespace Doomer.Services
         {
             using var process = Process.Start(CreateStartInfo(batchPath))
                 ?? throw new InvalidOperationException(batchPath);
+
+            // Nobody can press a key in a hidden console, so a "pause" would wait forever. With no input, it goes on.
+            process.StandardInput.Close();
 
             // Read as bytes, since cmd writes its errors in UTF-8 after a batch switched to it and in the OEM
             // code page otherwise.

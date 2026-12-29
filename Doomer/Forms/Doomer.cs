@@ -44,8 +44,11 @@ namespace Doomer.Forms
         // The WAD the keyboard was on, so coming back from the search box lands there again.
         private string? _lastFocusedWad;
 
-        public Doomer()
+        private readonly SingleInstance? _instance;
+
+        public Doomer(SingleInstance? instance = null)
         {
+            _instance = instance;
             InitializeComponent();
             _inputBlocker = new(this);
             components?.Add(_wadTooltip);
@@ -133,8 +136,23 @@ namespace Doomer.Forms
                 ShowPendingUpdate(_pendingUpdate);
         }
 
+        // Starting Doomer again shows this window instead of opening a second one.
+        private void ShowFromAnotherCopy()
+        {
+            try
+            {
+                BeginInvoke(() => ForegroundWindow.Show(this));
+            }
+            // It's closing.
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
         private async void MainForm_Load(object sender, EventArgs e)
         {
+            _instance?.OnShowRequested(ShowFromAnotherCopy);
+
             // Images a crash left in the temp folder. It never fails, so it runs on its own in the background.
             _ = Task.Run(() => TempFileService.DeleteLeftovers(Path.GetTempPath(), TimeSpan.FromDays(1), DateTime.UtcNow));
 
@@ -143,6 +161,10 @@ namespace Doomer.Forms
             // So the arrows and Enter work from the start, unless the search was already being typed in.
             if (!txtSearch.Focused)
                 FocusWads();
+
+            if (_library.LoadError is { } error)
+                MessageBox.Show(this, string.Format(Strings.LibraryLoadError, AppConfiguration.LibraryFilePath, error, _library.BackupFilePath),
+                    Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
 
             await CheckForUpdateAsync();
         }

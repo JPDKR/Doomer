@@ -138,6 +138,15 @@ Abre Configuración para corregir la ruta.</value>
   <data name="MenuCompleted" xml:space="preserve">
     <value>Completado</value>
   </data>
+  <data name="LibraryLoadError" xml:space="preserve">
+    <value>No se pudieron leer tus favoritos y tu historial de juego, así que la lista empieza sin ellos:
+{0}
+
+{1}
+
+Antes de guardar algo nuevo, ese archivo se va a copiar a:
+{2}</value>
+  </data>
   <data name="LibrarySaveError" xml:space="preserve">
     <value>No se pudo guardar el cambio:
 {0}</value>

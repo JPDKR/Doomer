@@ -34,10 +34,20 @@ namespace Doomer.Services
         // Whether the main window leaves out the completed WADs.
         public bool HideCompleted { get; private set; }
 
+        // Why the file couldn't be read, so the library started empty instead; null when it was (or there was none).
+        public string? LoadError { get; }
+
+        // Where a file that couldn't be read is copied before anything is saved over it.
+        public string BackupFilePath { get; }
+
+        private bool _backUpBeforeSaving;
+
         // A missing or unreadable file just starts an empty library, so it never stops the app from opening.
         public LibraryService(string filePath)
         {
             _filePath = filePath;
+            // Dated, so a second damaged file doesn't replace the copy of the first.
+            BackupFilePath = Path.ChangeExtension(filePath, $".damaged-{DateTime.Now:yyyyMMdd-HHmmss}.json");
 
             LibraryData? data = null;
 
@@ -48,6 +58,8 @@ namespace Doomer.Services
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
             {
+                LoadError = ex.Message;
+                _backUpBeforeSaving = true;
             }
 
             if (data is null)
@@ -202,6 +214,15 @@ namespace Doomer.Services
 
         private void Save()
         {
+            // If it can't be copied, this throws and nothing is saved, rather than losing what the file has.
+            if (_backUpBeforeSaving)
+            {
+                if (File.Exists(_filePath))
+                    File.Copy(_filePath, BackupFilePath, overwrite: true);
+
+                _backUpBeforeSaving = false;
+            }
+
             var data = new LibraryData
             {
                 SortOrder = SortOrder,

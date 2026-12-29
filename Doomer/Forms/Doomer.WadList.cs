@@ -93,7 +93,7 @@ namespace Doomer.Forms
 
             try
             {
-                using var img = Image.FromFile(iconPath);
+                using var img = ImageFileService.Load(iconPath);
                 return ImageFileService.ResizeToFit(img, size);
             }
             catch

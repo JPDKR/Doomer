@@ -38,6 +38,27 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void RestorePlayed_LeavesAWadAsItWasBeforeItsLaunch()
+        {
+            var library = new LibraryService(FilePath);
+            library.SetPlayCount("Sigil", 0);
+            library.MarkPlayed("Sunlust", new DateTime(2026, 10, 1));
+            library.SetPlayCount("Sunlust", 5);
+
+            foreach (var name in new[] { "Never", "Sigil", "Sunlust" })
+            {
+                var before = library.GetPlayed(name);
+                library.MarkPlayed(name, new DateTime(2026, 12, 1));
+                library.RestorePlayed(name, before);
+            }
+
+            var reloaded = new LibraryService(FilePath);
+            Assert.Equal((null, null), reloaded.GetPlayed("Never"));
+            Assert.Equal((null, 0), reloaded.GetPlayed("Sigil"));
+            Assert.Equal((new DateTime(2026, 10, 1), 5), reloaded.GetPlayed("Sunlust"));
+        }
+
+        [Fact]
         public void DamagedFile_IsCopiedBeforeItsSavedOver()
         {
             const string damaged = "{ \"Favorites\": [\"Sunlust\"], ";

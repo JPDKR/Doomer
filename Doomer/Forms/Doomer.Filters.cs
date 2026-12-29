@@ -25,7 +25,7 @@ namespace Doomer.Forms
             flowLayoutPanel1.SuspendLayout();
             foreach (Control control in flowLayoutPanel1.Controls)
             {
-                control.Visible = control.Name.Contains(filter, StringComparison.OrdinalIgnoreCase) && PassesFilters(control);
+                control.Visible = NameSearch.Matches(control.Name, filter) && PassesFilters(control);
                 if (control.Visible)
                     count++;
             }

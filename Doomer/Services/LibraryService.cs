@@ -169,6 +169,26 @@ namespace Doomer.Services
             Save();
         }
 
+        // What MarkPlayed changes, taken before it so RestorePlayed can put it back.
+        public (DateTime? LastPlayed, int? PlayCount) GetPlayed(string name) =>
+            (GetLastPlayed(name), _playCount.TryGetValue(name, out var count) ? count : null);
+
+        // For a launch that failed, so it doesn't count as having played it.
+        public void RestorePlayed(string name, (DateTime? LastPlayed, int? PlayCount) before)
+        {
+            if (before.LastPlayed is { } when)
+                _lastPlayed[name] = when;
+            else
+                _lastPlayed.Remove(name);
+
+            if (before.PlayCount is { } count)
+                _playCount[name] = count;
+            else
+                _playCount.Remove(name);
+
+            Save();
+        }
+
         // Past the first launch, the only way the count changes: the user enters it by hand.
         public void SetPlayCount(string name, int count)
         {

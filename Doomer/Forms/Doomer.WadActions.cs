@@ -350,7 +350,7 @@ namespace Doomer.Forms
 
             try
             {
-                File.Delete(filePath);
+                RecycleBin.Delete(filePath);
             }
             catch (Exception ex)
             {
@@ -362,7 +362,7 @@ namespace Doomer.Forms
             try
             {
                 if (imagePath is not null && File.Exists(imagePath))
-                    File.Delete(imagePath);
+                    RecycleBin.Delete(imagePath);
             }
             catch (Exception ex)
             {

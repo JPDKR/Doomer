@@ -29,6 +29,57 @@ namespace Doomer.Tests
                 ImageFileService.FitWithin(new Size(width, height), new Size(120, 100)));
         }
 
+        // A 3 x 2 lossless image: red, half transparent on its left column.
+        private string CreateWebP(string name)
+        {
+            using var pixels = new SkiaSharp.SKBitmap(new SkiaSharp.SKImageInfo(3, 2, SkiaSharp.SKColorType.Bgra8888, SkiaSharp.SKAlphaType.Unpremul));
+            for (var x = 0; x < 3; x++)
+                for (var y = 0; y < 2; y++)
+                    pixels.SetPixel(x, y, new SkiaSharp.SKColor(255, 0, 0, (byte)(x == 0 ? 128 : 255)));
+
+            var path = Path.Combine(_folder, name);
+            using var file = File.Create(path);
+            using var pixmap = pixels.PeekPixels();
+            Assert.True(pixmap.Encode(file, new SkiaSharp.SKWebpEncoderOptions(SkiaSharp.SKWebpEncoderCompression.Lossless, 100)));
+            return path;
+        }
+
+        [Theory]
+        [InlineData("icon.webp")]
+        [InlineData("really webp.png")]
+        public void Load_ReadsWebPWhateverItsExtension(string name)
+        {
+            var path = CreateWebP(name);
+            Assert.True(ImageFileService.IsValidImage(path));
+
+            using var image = (Bitmap)ImageFileService.Load(path);
+            Assert.Equal(new Size(3, 2), image.Size);
+            Assert.Equal(Color.FromArgb(255, 255, 0, 0).ToArgb(), image.GetPixel(2, 1).ToArgb());
+            Assert.Equal(128, image.GetPixel(0, 0).A);
+
+            // Nothing keeps the file open.
+            File.Delete(path);
+        }
+
+        [Fact]
+        public void Save_ConvertsWebPToTheConfiguredFormat()
+        {
+            var destination = Path.Combine(_folder, "Sigil.png");
+            ImageFileService.Save(CreateWebP("icon.webp"), destination, move: true);
+
+            using var image = Image.FromFile(destination);
+            Assert.Equal(ImageFormat.Png, image.RawFormat);
+            Assert.False(File.Exists(Path.Combine(_folder, "icon.webp")));
+        }
+
+        [Fact]
+        public void IsValidImage_RejectsADamagedWebP()
+        {
+            var path = Path.Combine(_folder, "bad.webp");
+            File.WriteAllBytes(path, [.. "RIFF"u8, 9, 0, 0, 0, .. "WEBPVP8 "u8, 1, 2, 3]);
+            Assert.False(ImageFileService.IsValidImage(path));
+        }
+
         [Fact]
         public void ResizeToFit_ReturnsAnImageOfTheFittedSize()
         {

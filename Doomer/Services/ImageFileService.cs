@@ -1,17 +1,43 @@
 using Doomer.Resources;
+using SkiaSharp;
 using System.Drawing.Imaging;
 
 namespace Doomer.Services
 {
     public static class ImageFileService
     {
-        public static string FileFilter => $"{Strings.FileFilterImages}|*.png;*.jpg;*.jpeg;*.bmp;*.gif|{Strings.FileFilterAll}|*.*";
+        public static string FileFilter => $"{Strings.FileFilterImages}|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|{Strings.FileFilterAll}|*.*";
+
+        // An image file of any format Windows Forms reads, or WebP, going by what's in it: a WebP image is often saved
+        // from the web as .png or .jpg. Throws when it isn't one.
+        public static Image Load(string path) => IsWebP(path) ? LoadWebP(path) : Image.FromFile(path);
+
+        // "RIFF", the file's size and "WEBP".
+        private static bool IsWebP(string path)
+        {
+            Span<byte> header = stackalloc byte[12];
+            using var file = File.OpenRead(path);
+            return file.ReadAtLeast(header, header.Length, throwOnEndOfStream: false) == header.Length &&
+                header[..4].SequenceEqual("RIFF"u8) && header[8..].SequenceEqual("WEBP"u8);
+        }
+
+        private static Bitmap LoadWebP(string path)
+        {
+            using var file = File.OpenRead(path);
+            using var codec = SKCodec.Create(file) ?? throw new InvalidDataException(path);
+            using var pixels = SKBitmap.Decode(codec, new SKImageInfo(codec.Info.Width, codec.Info.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul))
+                ?? throw new InvalidDataException(path);
+
+            // A bitmap over Skia's pixels, copied since those go away with it.
+            using var shared = new Bitmap(pixels.Width, pixels.Height, pixels.RowBytes, PixelFormat.Format32bppArgb, pixels.GetPixels());
+            return new Bitmap(shared);
+        }
 
         public static bool IsValidImage(string path)
         {
             try
             {
-                using var _ = Image.FromFile(path);
+                using var _ = Load(path);
                 return true;
             }
             catch (Exception)
@@ -63,7 +89,7 @@ namespace Doomer.Services
                 return;
             }
 
-            using (var img = Image.FromFile(source))
+            using (var img = Load(source))
                 img.Save(destination, GetImageFormat(destExt));
 
             if (move)

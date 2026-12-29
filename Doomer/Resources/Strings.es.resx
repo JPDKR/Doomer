@@ -674,6 +674,22 @@ Desactiva Ver > Favoritos para ver todos tus WADs y marca algunos con la estrell
   <data name="NoFavoriteMatchesSearch" xml:space="preserve">
     <value>Ningún WAD favorito coincide con la búsqueda.</value>
   </data>
+  <data name="MenuWikiOnly" xml:space="preserve">
+    <value>Con página de Doom Wiki</value>
+  </data>
+  <data name="MenuWikiOnlyTooltip" xml:space="preserve">
+    <value>Mostrar solo los WADs con página de Doom Wiki</value>
+  </data>
+  <data name="StatusWikiOnly" xml:space="preserve">
+    <value>solo con página de Doom Wiki</value>
+  </data>
+  <data name="NoWikiPagesYet" xml:space="preserve">
+    <value>Ninguno de tus WADs tiene página de Doom Wiki todavía.
+Desactiva Ver > Con página de Doom Wiki para ver todos tus WADs y agrégala desde su menú del clic derecho.</value>
+  </data>
+  <data name="NoWikiWadMatches" xml:space="preserve">
+    <value>Ningún WAD con página de Doom Wiki coincide con la búsqueda y los demás filtros del menú Ver.</value>
+  </data>
   <data name="MenuHideCompleted" xml:space="preserve">
     <value>Ocultar completados</value>
   </data>

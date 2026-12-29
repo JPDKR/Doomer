@@ -31,6 +31,7 @@ namespace Doomer.Forms
             viewToolStripMenuItem = new ToolStripMenuItem();
             favoritesOnlyToolStripMenuItem = new ToolStripMenuItem();
             hideCompletedToolStripMenuItem = new ToolStripMenuItem();
+            wikiOnlyToolStripMenuItem = new ToolStripMenuItem();
             markAllFavoritesToolStripMenuItem = new ToolStripMenuItem();
             markAllCompletedToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
@@ -120,7 +121,7 @@ namespace Doomer.Forms
             //
             // viewToolStripMenuItem
             // 
-            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem });
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { favoritesOnlyToolStripMenuItem, wikiOnlyToolStripMenuItem, hideCompletedToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Size = new Size(44, 23);
             viewToolStripMenuItem.Text = "View";
@@ -131,6 +132,13 @@ namespace Doomer.Forms
             favoritesOnlyToolStripMenuItem.Size = new Size(180, 24);
             favoritesOnlyToolStripMenuItem.Text = "Favorites";
             favoritesOnlyToolStripMenuItem.Click += FavoritesOnlyToolStripMenuItem_Click;
+            //
+            // wikiOnlyToolStripMenuItem
+            //
+            wikiOnlyToolStripMenuItem.Name = "wikiOnlyToolStripMenuItem";
+            wikiOnlyToolStripMenuItem.Size = new Size(180, 24);
+            wikiOnlyToolStripMenuItem.Text = "With Doom Wiki page";
+            wikiOnlyToolStripMenuItem.Click += WikiOnlyToolStripMenuItem_Click;
             //
             // hideCompletedToolStripMenuItem
             //
@@ -316,6 +324,7 @@ namespace Doomer.Forms
         private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem favoritesOnlyToolStripMenuItem;
         private ToolStripMenuItem hideCompletedToolStripMenuItem;
+        private ToolStripMenuItem wikiOnlyToolStripMenuItem;
         private ToolStripMenuItem markAllFavoritesToolStripMenuItem;
         private ToolStripMenuItem markAllCompletedToolStripMenuItem;
         private ToolStripMenuItem helpToolStripMenuItem;

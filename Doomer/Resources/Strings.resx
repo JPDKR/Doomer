@@ -674,6 +674,22 @@ Turn off View > Favorites to list all your WADs, then mark some with the star in
   <data name="NoFavoriteMatchesSearch" xml:space="preserve">
     <value>No favorite WAD matches the search.</value>
   </data>
+  <data name="MenuWikiOnly" xml:space="preserve">
+    <value>With Doom Wiki page</value>
+  </data>
+  <data name="MenuWikiOnlyTooltip" xml:space="preserve">
+    <value>Show only the WADs with a Doom Wiki page</value>
+  </data>
+  <data name="StatusWikiOnly" xml:space="preserve">
+    <value>with Doom Wiki page only</value>
+  </data>
+  <data name="NoWikiPagesYet" xml:space="preserve">
+    <value>None of your WADs has a Doom Wiki page yet.
+Turn off View > With Doom Wiki page to list all your WADs, then set one from their right-click menu.</value>
+  </data>
+  <data name="NoWikiWadMatches" xml:space="preserve">
+    <value>No WAD with a Doom Wiki page matches the search and the other filters in the View menu.</value>
+  </data>
   <data name="MenuHideCompleted" xml:space="preserve">
     <value>Hide completed</value>
   </data>

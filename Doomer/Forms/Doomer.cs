@@ -79,7 +79,9 @@ namespace Doomer.Forms
             sortToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
             UpdateSortMenu();
 
+            libraryToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
             viewToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
+            helpToolStripMenuItem.DropDown.Renderer = menuStrip1.Renderer;
             UpdateViewMenu();
 
             foreach (ToolStripItem item in menuStrip1.Items)
@@ -106,8 +108,8 @@ namespace Doomer.Forms
         {
             addBatchFileToolStripMenuItem.Text = Strings.MenuAddBatch;
             addBatchFileToolStripMenuItem.ToolTipText = $"{Strings.MenuAddBatch} (Ctrl+N)";
+            libraryToolStripMenuItem.Text = Strings.MenuLibrary;
             refreshListToolStripMenuItem.Text = Strings.MenuRefresh;
-            refreshListToolStripMenuItem.ToolTipText = $"{Strings.MenuRefresh} (F5)";
             settingsToolStripMenuItem.ToolTipText = $"{Strings.MenuSettings} (Ctrl+,)";
             settingsToolStripMenuItem.AccessibleName = Strings.MenuSettings;
             txtSearch.TextBox.PlaceholderText = Strings.SearchPlaceholder;
@@ -123,6 +125,9 @@ namespace Doomer.Forms
             favoritesOnlyToolStripMenuItem.ToolTipText = Strings.MenuFavoritesOnlyTooltip;
             hideCompletedToolStripMenuItem.Text = Strings.MenuHideCompleted;
             hideCompletedToolStripMenuItem.ToolTipText = Strings.MenuHideCompletedTooltip;
+            helpToolStripMenuItem.Text = Strings.MenuHelp;
+            shortcutsToolStripMenuItem.Text = Strings.ShortcutsTitle;
+            aboutToolStripMenuItem.Text = Strings.AboutTitle;
 
             if (_pendingUpdate is not null)
                 ShowPendingUpdate(_pendingUpdate);
@@ -630,7 +635,7 @@ namespace Doomer.Forms
         private List<string> AllWadNames() => [.. flowLayoutPanel1.Controls.Cast<Control>().Select(c => c.Name)];
 
         // Once every WAD is marked, the option unmarks them all instead.
-        private void ViewToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
+        private void LibraryToolStripMenuItem_DropDownOpening(object? sender, EventArgs e)
         {
             var names = AllWadNames();
             var any = names.Count > 0;
@@ -1293,6 +1298,15 @@ namespace Doomer.Forms
             }
         }
 
+        private void ShortcutsToolStripMenuItem_Click(object? sender, EventArgs e) =>
+            MessageBox.Show(this, Strings.ShortcutsHelp, Strings.ShortcutsTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+        private void AboutToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            using var form = new AboutForm(Icon);
+            form.ShowDialog(this);
+        }
+
         private void SearchWad(object sender, EventArgs e)
         {
             clearSearchToolStripMenuItem.Visible = txtSearch.Text.Length > 0;
@@ -1363,7 +1377,7 @@ namespace Doomer.Forms
                     OfferPendingUpdate();
                     return true;
                 case Keys.F1:
-                    MessageBox.Show(this, Strings.ShortcutsHelp, Strings.ShortcutsTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    ShortcutsToolStripMenuItem_Click(this, EventArgs.Empty);
                     return true;
                 case Keys.Escape or Keys.Down when txtSearch.Focused && (keyData == Keys.Down || txtSearch.Text.Length == 0):
                     FocusWads();

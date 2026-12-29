@@ -32,6 +32,11 @@
     </EmbeddedResource>
   </ItemGroup>
 
+  <!-- WithCulture="false" keeps the translations in the app itself instead of in satellite assemblies. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Changelog*.md" LogicalName="%(Filename)%(Extension)" WithCulture="false" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Update="appsettings.json">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

@@ -22,16 +22,20 @@ namespace Doomer.Forms
             flowLayoutPanel1 = new FlowLayoutPanel();
             menuStrip1 = new MenuStrip();
             addBatchFileToolStripMenuItem = new ToolStripMenuItem();
+            libraryToolStripMenuItem = new ToolStripMenuItem();
             refreshListToolStripMenuItem = new ToolStripMenuItem();
+            libraryToolStripSeparator = new ToolStripSeparator();
             sortToolStripMenuItem = new ToolStripMenuItem();
             sortByNameToolStripMenuItem = new ToolStripMenuItem();
             sortByLastPlayedToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             favoritesOnlyToolStripMenuItem = new ToolStripMenuItem();
             hideCompletedToolStripMenuItem = new ToolStripMenuItem();
-            viewToolStripSeparator = new ToolStripSeparator();
             markAllFavoritesToolStripMenuItem = new ToolStripMenuItem();
             markAllCompletedToolStripMenuItem = new ToolStripMenuItem();
+            helpToolStripMenuItem = new ToolStripMenuItem();
+            shortcutsToolStripMenuItem = new ToolStripMenuItem();
+            aboutToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             txtSearch = new ToolStripTextBox();
             clearSearchToolStripMenuItem = new ToolStripMenuItem();
@@ -61,7 +65,7 @@ namespace Doomer.Forms
             // menuStrip1
             //
             menuStrip1.ImageScalingSize = new Size(20, 20);
-            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, viewToolStripMenuItem, sortToolStripMenuItem, refreshListToolStripMenuItem, settingsToolStripMenuItem, txtSearch, clearSearchToolStripMenuItem });
+            menuStrip1.Items.AddRange(new ToolStripItem[] { addBatchFileToolStripMenuItem, libraryToolStripMenuItem, viewToolStripMenuItem, sortToolStripMenuItem, helpToolStripMenuItem, settingsToolStripMenuItem, txtSearch, clearSearchToolStripMenuItem });
             menuStrip1.Location = new Point(0, 0);
             menuStrip1.Name = "menuStrip1";
             menuStrip1.ShowItemToolTips = true;
@@ -77,10 +81,19 @@ namespace Doomer.Forms
             addBatchFileToolStripMenuItem.Text = "Add Batch File";
             addBatchFileToolStripMenuItem.Click += AddBatchFileToolStripMenuItem_Click;
             //
+            // libraryToolStripMenuItem
+            //
+            libraryToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { refreshListToolStripMenuItem, libraryToolStripSeparator, markAllFavoritesToolStripMenuItem, markAllCompletedToolStripMenuItem });
+            libraryToolStripMenuItem.Name = "libraryToolStripMenuItem";
+            libraryToolStripMenuItem.Size = new Size(55, 23);
+            libraryToolStripMenuItem.Text = "Library";
+            libraryToolStripMenuItem.DropDownOpening += LibraryToolStripMenuItem_DropDownOpening;
+            //
             // refreshListToolStripMenuItem
             //
             refreshListToolStripMenuItem.Name = "refreshListToolStripMenuItem";
-            refreshListToolStripMenuItem.Size = new Size(79, 23);
+            refreshListToolStripMenuItem.ShortcutKeyDisplayString = "F5";
+            refreshListToolStripMenuItem.Size = new Size(180, 24);
             refreshListToolStripMenuItem.Text = "Refresh List";
             refreshListToolStripMenuItem.Click += RefreshListToolStripMenuItem_Click;
             //
@@ -107,11 +120,10 @@ namespace Doomer.Forms
             //
             // viewToolStripMenuItem
             // 
-            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem, viewToolStripSeparator, markAllFavoritesToolStripMenuItem, markAllCompletedToolStripMenuItem });
+            viewToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { favoritesOnlyToolStripMenuItem, hideCompletedToolStripMenuItem });
             viewToolStripMenuItem.Name = "viewToolStripMenuItem";
             viewToolStripMenuItem.Size = new Size(44, 23);
             viewToolStripMenuItem.Text = "View";
-            viewToolStripMenuItem.DropDownOpening += ViewToolStripMenuItem_DropDownOpening;
             // 
             // favoritesOnlyToolStripMenuItem
             //
@@ -127,10 +139,10 @@ namespace Doomer.Forms
             hideCompletedToolStripMenuItem.Text = "Hide completed";
             hideCompletedToolStripMenuItem.Click += HideCompletedToolStripMenuItem_Click;
             //
-            // viewToolStripSeparator
+            // libraryToolStripSeparator
             // 
-            viewToolStripSeparator.Name = "viewToolStripSeparator";
-            viewToolStripSeparator.Size = new Size(177, 6);
+            libraryToolStripSeparator.Name = "libraryToolStripSeparator";
+            libraryToolStripSeparator.Size = new Size(177, 6);
             // 
             // markAllFavoritesToolStripMenuItem
             // 
@@ -146,6 +158,28 @@ namespace Doomer.Forms
             markAllCompletedToolStripMenuItem.Text = "Mark all as completed";
             markAllCompletedToolStripMenuItem.Click += MarkAllCompletedToolStripMenuItem_Click;
             // 
+            // helpToolStripMenuItem
+            //
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { shortcutsToolStripMenuItem, aboutToolStripMenuItem });
+            helpToolStripMenuItem.Name = "helpToolStripMenuItem";
+            helpToolStripMenuItem.Size = new Size(44, 23);
+            helpToolStripMenuItem.Text = "Help";
+            //
+            // shortcutsToolStripMenuItem
+            //
+            shortcutsToolStripMenuItem.Name = "shortcutsToolStripMenuItem";
+            shortcutsToolStripMenuItem.ShortcutKeyDisplayString = "F1";
+            shortcutsToolStripMenuItem.Size = new Size(180, 24);
+            shortcutsToolStripMenuItem.Text = "Keyboard shortcuts";
+            shortcutsToolStripMenuItem.Click += ShortcutsToolStripMenuItem_Click;
+            //
+            // aboutToolStripMenuItem
+            //
+            aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
+            aboutToolStripMenuItem.Size = new Size(180, 24);
+            aboutToolStripMenuItem.Text = "About Doomer";
+            aboutToolStripMenuItem.Click += AboutToolStripMenuItem_Click;
+            //
             // settingsToolStripMenuItem
             //
             settingsToolStripMenuItem.Name = "settingsToolStripMenuItem";
@@ -273,16 +307,20 @@ namespace Doomer.Forms
         private FlowLayoutPanel flowLayoutPanel1;
         private MenuStrip menuStrip1;
         private ToolStripMenuItem addBatchFileToolStripMenuItem;
+        private ToolStripMenuItem libraryToolStripMenuItem;
         private ToolStripMenuItem refreshListToolStripMenuItem;
+        private ToolStripSeparator libraryToolStripSeparator;
         private ToolStripMenuItem sortToolStripMenuItem;
         private ToolStripMenuItem sortByNameToolStripMenuItem;
         private ToolStripMenuItem sortByLastPlayedToolStripMenuItem;
         private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem favoritesOnlyToolStripMenuItem;
         private ToolStripMenuItem hideCompletedToolStripMenuItem;
-        private ToolStripSeparator viewToolStripSeparator;
         private ToolStripMenuItem markAllFavoritesToolStripMenuItem;
         private ToolStripMenuItem markAllCompletedToolStripMenuItem;
+        private ToolStripMenuItem helpToolStripMenuItem;
+        private ToolStripMenuItem shortcutsToolStripMenuItem;
+        private ToolStripMenuItem aboutToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
         private ToolStripTextBox txtSearch;
         private ToolStripMenuItem clearSearchToolStripMenuItem;

@@ -1,0 +1,167 @@
+using Doomer.Resources;
+using Doomer.Services;
+using Doomer.UI;
+
+namespace Doomer.Forms
+{
+    // Runs a WAD and keeps out of the way until its game closes.
+    public partial class Doomer
+    {
+        // The batches whose game is still open, so a double click or a second click doesn't launch it again.
+        // Kept by path, so it survives the buttons being rebuilt.
+        private readonly HashSet<string> _runningBatches = new(StringComparer.OrdinalIgnoreCase);
+
+        // How long a game's button shows it's loading when its window never takes the focus.
+        private static readonly TimeSpan LoadingTimeout = TimeSpan.FromSeconds(20);
+
+        // Keeps the window from being used while a game loads.
+        private readonly InputBlocker _inputBlocker;
+
+        // Set while the window is minimized because a game started, so it comes back when the last one closes.
+        private bool _minimizedForGame;
+        private FormWindowState _stateBeforeGame;
+
+        private async void Boton_Click(object sender, EventArgs e)
+        {
+            if (sender is not Button boton || boton.Tag is not string path)
+                return;
+
+            var alreadyRunning = "  " + string.Format(Strings.StatusAlreadyRunning, boton.Name);
+
+            if (!_runningBatches.Add(path))
+            {
+                lblStatus.Text = alreadyRunning;
+                return;
+            }
+
+            var launching = "  " + string.Format(Strings.StatusLaunching, boton.Name);
+            var overlay = new LoadingOverlay(boton, Strings.LoadingGame);
+            var loading = true;
+            var launchedAt = DateTime.Now;
+            using var watch = new System.Windows.Forms.Timer { Interval = 250 };
+            lblStatus.Text = launching;
+            _inputBlocker.Block();
+
+            // The batch only returns once the game is closed, so the loading lasts until the game's window is in
+            // front, or a while if it never is (e.g. it opens behind another window). Either way the game is running
+            // by then, so Doomer gets out of its way. Switching to a window that was already open doesn't count.
+            void StopLoading(bool gameStarted)
+            {
+                if (!loading)
+                    return;
+
+                loading = false;
+                watch.Stop();
+                overlay.Dispose();
+                _inputBlocker.Unblock();
+
+                if (IsDisposed)
+                    return;
+
+                if (lblStatus.Text == launching)
+                    ApplyFilter();
+
+                if (gameStarted && WindowState != FormWindowState.Minimized)
+                {
+                    _stateBeforeGame = WindowState;
+                    _minimizedForGame = true;
+                    WindowState = FormWindowState.Minimized;
+                }
+            }
+
+            var closed = false;
+
+            // Called as soon as the game closes, before any error about it is shown, so the window is back for it.
+            // Called again in the finally, so it only counts the first time: otherwise, after the user launched
+            // the same WAD again while an error about this run was shown, it would mark that new run as closed.
+            void GameClosed()
+            {
+                if (closed)
+                    return;
+
+                closed = true;
+                StopLoading(gameStarted: false);
+                _runningBatches.Remove(path);
+
+                if (_runningBatches.Count == 0)
+                    RestoreAfterGame();
+            }
+
+            watch.Tick += (s, e) =>
+            {
+                if (ForegroundWindow.IsFromProcessStartedSince(launchedAt))
+                    StopLoading(gameStarted: true);
+            };
+            watch.Start();
+            _ = Task.Delay(LoadingTimeout).ContinueWith(_ => StopLoading(gameStarted: true),
+                TaskScheduler.FromCurrentSynchronizationContext());
+
+            try
+            {
+                await LaunchAsync(boton.Name, path, GameClosed);
+            }
+            finally
+            {
+                GameClosed();
+
+                // The notice was about this game, which isn't running anymore.
+                if (!IsDisposed && lblStatus.Text == alreadyRunning)
+                    ApplyFilter();
+            }
+        }
+
+        // Brings the window back as it was before a game minimized it, unless the user already did.
+        private void RestoreAfterGame()
+        {
+            if (!_minimizedForGame || IsDisposed)
+                return;
+
+            _minimizedForGame = false;
+
+            if (WindowState != FormWindowState.Minimized)
+                return;
+
+            WindowState = _stateBeforeGame;
+            Activate();
+        }
+
+        private async Task LaunchAsync(string name, string path, Action gameClosed)
+        {
+            // Recorded before launching, since RunAsync only returns once the game is closed.
+            // Not being able to save it is no reason to keep the user from playing.
+            try
+            {
+                _library.MarkPlayed(name, DateTime.UtcNow);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            // A count of 0 has just gone up to 1.
+            flowLayoutPanel1.Controls[name]?.Invalidate();
+
+            if (_library.SortOrder == WadSortOrder.LastPlayed)
+                ApplyOrder();
+
+            string? errors;
+
+            try
+            {
+                errors = await BatchLaunchService.RunAsync(path);
+            }
+            catch (Exception ex)
+            {
+                gameClosed();
+                MessageBox.Show(this, string.Format(Strings.CantExecuteFile, ex.Message), Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            gameClosed();
+
+            // The console is hidden, so whatever went wrong would otherwise go unseen.
+            if (errors is not null && !IsDisposed)
+                MessageBox.Show(this, string.Format(Strings.BatchFailed, Path.GetFileNameWithoutExtension(path), errors),
+                    Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+}

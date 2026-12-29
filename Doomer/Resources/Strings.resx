@@ -222,7 +222,7 @@ Before anything new is saved, that file will be copied to:
     <value>Delete batch</value>
   </data>
   <data name="DeleteBatchConfirm" xml:space="preserve">
-    <value>Delete "{0}"? This will also remove its icon image, if any. This cannot be undone.</value>
+    <value>Delete "{0}"? It goes to the Recycle Bin with its icon image, if any (a drive without one, like a network drive, deletes them for good). Its favorite, completed and play history are lost.</value>
   </data>
   <data name="CantDeleteFile" xml:space="preserve">
     <value>Can't delete file:

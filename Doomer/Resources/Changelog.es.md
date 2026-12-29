@@ -2,7 +2,11 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
-## 1.20.1 - 2026-12-29
+## 1.21.0 - 2026-12-29
+- Eliminar el batch de un WAD lo manda a la Papelera de reciclaje, junto con su imagen.
+- Se pueden usar imágenes WebP como íconos.
+- La búsqueda ignora los acentos: "musica" encuentra "Música".
+- Un lanzamiento que falla ya no cuenta como haber jugado el WAD.
 - Editar un batch escrito a mano ya no pierde los argumentos que están antes de las rutas, ni confunde DSDA Doom con GZDoom por ellos.
 - Guardarlo ya no reemplaza otra línea, como un "copy", en lugar del comando.
 - Se entienden los batches con rutas sin comillas, opciones en otro orden, "start" o líneas unidas con "^".

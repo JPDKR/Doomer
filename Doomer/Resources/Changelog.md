@@ -2,7 +2,11 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
-## 1.20.1 - 2026-12-29
+## 1.21.0 - 2026-12-29
+- Deleting a WAD's batch sends it and its icon to the Recycle Bin.
+- WebP images can be used as icons.
+- The search ignores accents: "musica" finds "Música".
+- A launch that fails no longer counts as having played the WAD.
 - Editing a batch written by hand no longer loses the arguments before its paths, or takes DSDA Doom for GZDoom because of them.
 - Saving it no longer replaces another line, like a "copy", instead of the command.
 - Batches with paths without quotes, options in another order, "start" or lines joined with "^" are understood.

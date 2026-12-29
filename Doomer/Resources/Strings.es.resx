@@ -222,7 +222,7 @@ Antes de guardar algo nuevo, ese archivo se va a copiar a:
     <value>Eliminar batch</value>
   </data>
   <data name="DeleteBatchConfirm" xml:space="preserve">
-    <value>¿Eliminar "{0}"? También se borrará su imagen, si tiene. No se puede deshacer.</value>
+    <value>¿Eliminar "{0}"? Va a la Papelera de reciclaje junto con su imagen, si tiene (una unidad sin Papelera, como una de red, los borra para siempre). Se pierden su favorito, completado e historial de juego.</value>
   </data>
   <data name="CantDeleteFile" xml:space="preserve">
     <value>No se pudo eliminar el archivo:

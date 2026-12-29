@@ -37,6 +37,7 @@ namespace Doomer.Forms
             var launching = "  " + string.Format(Strings.StatusLaunching, boton.Name);
             var overlay = new LoadingOverlay(boton, Strings.LoadingGame);
             var loading = true;
+            var started = false;
             var launchedAt = DateTime.Now;
             using var watch = new System.Windows.Forms.Timer { Interval = 250 };
             lblStatus.Text = launching;
@@ -51,6 +52,7 @@ namespace Doomer.Forms
                     return;
 
                 loading = false;
+                started = gameStarted;
                 watch.Stop();
                 overlay.Dispose();
                 _inputBlocker.Unblock();
@@ -98,7 +100,7 @@ namespace Doomer.Forms
 
             try
             {
-                await LaunchAsync(boton.Name, path, GameClosed);
+                await LaunchAsync(boton.Name, path, GameClosed, () => started);
             }
             finally
             {
@@ -125,8 +127,30 @@ namespace Doomer.Forms
             Activate();
         }
 
-        private async Task LaunchAsync(string name, string path, Action gameClosed)
+        // Puts back when a WAD was last played, and its count, after a launch that failed.
+        private void ForgetFailedLaunch(string name, (DateTime? LastPlayed, int? PlayCount) before)
         {
+            try
+            {
+                _library.RestorePlayed(name, before);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            if (IsDisposed)
+                return;
+
+            flowLayoutPanel1.Controls[name]?.Invalidate();
+
+            if (_library.SortOrder == WadSortOrder.LastPlayed)
+                ApplyOrder();
+        }
+
+        private async Task LaunchAsync(string name, string path, Action gameClosed, Func<bool> gameStarted)
+        {
+            var before = _library.GetPlayed(name);
+
             // Recorded before launching, since RunAsync only returns once the game is closed.
             // Not being able to save it is no reason to keep the user from playing.
             try
@@ -152,11 +176,16 @@ namespace Doomer.Forms
             catch (Exception ex)
             {
                 gameClosed();
+                ForgetFailedLaunch(name, before);
                 MessageBox.Show(this, string.Format(Strings.CantExecuteFile, ex.Message), Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             gameClosed();
+
+            // A game that closed with an error after it was up was still played.
+            if (errors is not null && !gameStarted())
+                ForgetFailedLaunch(name, before);
 
             // The console is hidden, so whatever went wrong would otherwise go unseen.
             if (errors is not null && !IsDisposed)

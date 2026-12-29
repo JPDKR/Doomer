@@ -17,6 +17,8 @@ updates:
       # A major version of the app's own packages isn't in a group, so it gets a pull request of its own.
       app:
         patterns: [ "*" ]
+        # Without this, their minor versions would come in both groups.
+        exclude-patterns: [ "xunit*", "coverlet*", "Microsoft.NET.Test.Sdk" ]
         update-types: [ minor, patch ]
 
   - package-ecosystem: github-actions

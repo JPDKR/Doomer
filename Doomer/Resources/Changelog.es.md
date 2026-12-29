@@ -2,6 +2,9 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.22.1 - 2026-12-29
+- El instalador también está en español.
+
 ## 1.22.0 - 2026-12-29
 - Doomer guarda cuánto tiempo jugaste cada WAD. Se ve al pasar el mouse por encima, y se puede ordenar la lista por él.
 - Doomer ya no se congela mientras mueve un WAD grande a otro disco.

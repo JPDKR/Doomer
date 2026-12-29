@@ -185,7 +185,7 @@ To build a distributable installer that doesn't require .NET or Visual Studio on
    .\installer\publish.ps1 -Version 1.0.0
    ```
 
-This publishes a self-contained, single-file build of the app (bundling the .NET runtime) and, if Inno Setup is found, compiles it into `installer\Output\DoomerSetup-<version>.exe`. That single file is all you need to hand out — it installs the app, creates Start Menu/desktop shortcuts, and registers an uninstaller.
+This publishes a self-contained, single-file build of the app (bundling the .NET runtime) and, if Inno Setup is found, compiles it into `installer\Output\DoomerSetup-<version>.exe`. That single file is all you need to hand out — it installs the app, creates Start Menu/desktop shortcuts, and registers an uninstaller. It's in English or Spanish, following Windows' language.
 
 ## Releasing an update
 

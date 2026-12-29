@@ -120,6 +120,28 @@ Update now?</value>
 
 Open Settings to fix the path.</value>
   </data>
+  <data name="UnexpectedError" xml:space="preserve">
+    <value>Something unexpected went wrong:
+{0}
+
+{1}
+
+Keep using Doomer? If you choose No, it closes.</value>
+  </data>
+  <data name="FatalError" xml:space="preserve">
+    <value>Something unexpected went wrong and Doomer has to close:
+{0}
+
+{1}</value>
+  </data>
+  <data name="ErrorLogged" xml:space="preserve">
+    <value>The details were saved to:
+{0}</value>
+  </data>
+  <data name="ErrorNotLogged" xml:space="preserve">
+    <value>The details couldn't be saved to:
+{0}</value>
+  </data>
   <data name="ErrorTitle" xml:space="preserve">
     <value>Error</value>
   </data>

@@ -16,6 +16,10 @@ namespace Doomer
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
 
+            // Not from AppConfiguration, which loads the settings as soon as it's used and could be what fails.
+            UnexpectedErrors.Handle(new ErrorLog(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Doomer", "errors.log")));
+
             SingleInstance? instance = null;
 
             // The running copy can be one this one has no access to (e.g. opened as administrator). It can't be asked

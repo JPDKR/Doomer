@@ -10,6 +10,7 @@ Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los d
 - Los .pk7 que vienen en un archivo comprimido junto al WAD también se agregan como archivos extra.
 - No se puede guardar un batch nuevo encima de uno cuyo juego está abierto.
 - Los instaladores de actualizaciones anteriores se borran de la carpeta temporal, y actualizar la lista ya no va ocupando memoria.
+- Los errores inesperados se guardan en un registro, y Doomer te deja seguir usándolo cuando es posible.
 
 ## 1.19.0 - 2026-12-29
 - Nuevo menú Biblioteca con Actualizar lista, Marcar todos como favoritos y Marcar todos como completados. En Ver quedan solo los filtros.

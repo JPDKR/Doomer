@@ -10,6 +10,7 @@ Shown in Help > About Doomer. Changelog.es.md is its translation: both list the 
 - The .pk7 files that come in an archive with the WAD are added as extra files too.
 - A new batch can't be saved over one whose game is open.
 - The installers of past updates are deleted from the temp folder, and refreshing the list no longer uses up memory.
+- Unexpected errors are saved to a log, and Doomer lets you keep using it when it can.
 
 ## 1.19.0 - 2026-12-29
 - New Library menu with Refresh List, Mark all as favorites and Mark all as completed. View keeps only the filters.

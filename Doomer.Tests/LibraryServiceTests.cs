@@ -59,6 +59,45 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void PlayTime_AddsUpAndFollowsTheWad()
+        {
+            var library = new LibraryService(FilePath);
+            library.AddPlayTime("Sigil", TimeSpan.FromMinutes(50));
+            library.AddPlayTime("sigil", TimeSpan.FromMinutes(40.5));
+            library.AddPlayTime("Sunlust", TimeSpan.FromSeconds(0.9));
+            library.AddPlayTime("Eviternity", TimeSpan.FromHours(2));
+            library.Rename("Sigil", "Sigil II");
+            library.Forget("Eviternity");
+
+            var reloaded = new LibraryService(FilePath);
+            Assert.Equal(new TimeSpan(1, 30, 30), reloaded.GetPlayTime("SIGIL II"));
+            Assert.All(["Sigil", "Sunlust", "Eviternity"], name => Assert.Equal(TimeSpan.Zero, reloaded.GetPlayTime(name)));
+        }
+
+        [Fact]
+        public void PlayTime_IgnoresValuesThatArentATime()
+        {
+            File.WriteAllText(FilePath, $"{{\"PlaySeconds\": {{\"Sigil\": -5, \"Sunlust\": {long.MaxValue}, \"Eviternity\": 60}}}}");
+
+            var library = new LibraryService(FilePath);
+
+            Assert.Equal(TimeSpan.Zero, library.GetPlayTime("Sigil"));
+            Assert.Equal(TimeSpan.Zero, library.GetPlayTime("Sunlust"));
+            Assert.Equal(TimeSpan.FromMinutes(1), library.GetPlayTime("Eviternity"));
+        }
+
+        [Fact]
+        public void Sort_ByPlayTime_PutsTheMostPlayedFirstAndNeverPlayedLast()
+        {
+            var library = new LibraryService(FilePath);
+            library.SetSortOrder(WadSortOrder.PlayTime);
+            library.AddPlayTime("Sunlust", TimeSpan.FromHours(1));
+            library.AddPlayTime("Sigil", TimeSpan.FromHours(30));
+
+            Assert.Equal(["Sigil", "Sunlust", "ancient aliens", "Eviternity"], new LibraryService(FilePath).Sort(Wads));
+        }
+
+        [Fact]
         public void DamagedFile_IsCopiedBeforeItsSavedOver()
         {
             const string damaged = "{ \"Favorites\": [\"Sunlust\"], ";

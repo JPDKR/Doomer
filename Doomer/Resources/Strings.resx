@@ -151,6 +151,21 @@ Keep using Doomer? If you choose No, it closes.</value>
   <data name="MenuSortByName" xml:space="preserve">
     <value>By name</value>
   </data>
+  <data name="MenuSortByPlayTime" xml:space="preserve">
+    <value>By time played</value>
+  </data>
+  <data name="PlayTimeTooltip" xml:space="preserve">
+    <value>Played: {0}</value>
+  </data>
+  <data name="PlayTimeHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="PlayTimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PlayTimeUnderAMinute" xml:space="preserve">
+    <value>less than a minute</value>
+  </data>
   <data name="MenuSortByLastPlayed" xml:space="preserve">
     <value>By last played</value>
   </data>

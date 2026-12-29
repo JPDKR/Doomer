@@ -151,6 +151,21 @@ Abre Configuración para corregir la ruta.</value>
   <data name="MenuSortByName" xml:space="preserve">
     <value>Por nombre</value>
   </data>
+  <data name="MenuSortByPlayTime" xml:space="preserve">
+    <value>Por tiempo jugado</value>
+  </data>
+  <data name="PlayTimeTooltip" xml:space="preserve">
+    <value>Jugado: {0}</value>
+  </data>
+  <data name="PlayTimeHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="PlayTimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PlayTimeUnderAMinute" xml:space="preserve">
+    <value>menos de un minuto</value>
+  </data>
   <data name="MenuSortByLastPlayed" xml:space="preserve">
     <value>Por última vez jugado</value>
   </data>

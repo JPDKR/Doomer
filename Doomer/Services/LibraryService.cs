@@ -6,12 +6,12 @@ namespace Doomer.Services
     public enum WadSortOrder
     {
         Name,
-        LastPlayed
+        LastPlayed,
+        PlayTime
     }
 
-    // What the user does with their WADs (favorites, which ones they finished, when each was last played and
-    // how many times, how the list is sorted),
-    // kept apart from the settings in its own file. WADs are known by their batch file's name.
+    // What the user does with their WADs (favorites, which ones they finished, when each was last played,
+    // how many times and for how long, how the list is sorted), kept apart from the settings in its own file. WADs are known by their batch file's name.
     public class LibraryService
     {
         private readonly string _filePath;
@@ -19,6 +19,7 @@ namespace Doomer.Services
         private readonly HashSet<string> _completed = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, DateTime> _lastPlayed = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int> _playCount = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, long> _playSeconds = new(StringComparer.OrdinalIgnoreCase);
 
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
@@ -81,7 +82,14 @@ namespace Doomer.Services
             foreach (var (name, count) in data.PlayCount ?? [])
                 if (count >= 0)
                     _playCount[name] = count;
+
+            foreach (var (name, seconds) in data.PlaySeconds ?? [])
+                if (seconds is > 0 and <= MaxPlaySeconds)
+                    _playSeconds[name] = seconds;
         }
+
+        // A hundred years: past it, the file was edited by hand to something that isn't a time.
+        private const long MaxPlaySeconds = 100L * 365 * 24 * 3600;
 
         public bool IsFavorite(string name) => _favorites.Contains(name);
 
@@ -93,6 +101,10 @@ namespace Doomer.Services
         // played once.
         public int GetPlayCount(string name) =>
             _playCount.TryGetValue(name, out var count) ? count : _lastPlayed.ContainsKey(name) ? 1 : 0;
+
+        // The time its game has been open, added up since Doomer keeps it.
+        public TimeSpan GetPlayTime(string name) =>
+            _playSeconds.TryGetValue(name, out var seconds) ? TimeSpan.FromSeconds(seconds) : TimeSpan.Zero;
 
         // The setters save right away and throw if the file can't be written.
         public void SetSortOrder(WadSortOrder order)
@@ -189,6 +201,17 @@ namespace Doomer.Services
             Save();
         }
 
+        public void AddPlayTime(string name, TimeSpan time)
+        {
+            var seconds = (long)time.TotalSeconds;
+
+            if (seconds <= 0)
+                return;
+
+            _playSeconds[name] = Math.Min(_playSeconds.GetValueOrDefault(name) + seconds, MaxPlaySeconds);
+            Save();
+        }
+
         // Past the first launch, the only way the count changes: the user enters it by hand.
         public void SetPlayCount(string name, int count)
         {
@@ -204,8 +227,9 @@ namespace Doomer.Services
             var completed = _completed.Remove(oldName);
             var played = _lastPlayed.Remove(oldName, out var when);
             var counted = _playCount.Remove(oldName, out var count);
+            var timed = _playSeconds.Remove(oldName, out var seconds);
 
-            if (!favorite && !completed && !played && !counted)
+            if (!favorite && !completed && !played && !counted && !timed)
                 return;
 
             if (favorite)
@@ -220,24 +244,31 @@ namespace Doomer.Services
             if (counted)
                 _playCount[newName] = count;
 
+            if (timed)
+                _playSeconds[newName] = seconds;
+
             Save();
         }
 
         // For a deleted batch, so a new one with the same name doesn't inherit its history.
         public void Forget(string name)
         {
-            if (_favorites.Remove(name) | _completed.Remove(name) | _lastPlayed.Remove(name) | _playCount.Remove(name))
+            if (_favorites.Remove(name) | _completed.Remove(name) | _lastPlayed.Remove(name) | _playCount.Remove(name) |
+                _playSeconds.Remove(name))
                 Save();
         }
 
-        // In the chosen order, favorites included. WADs never played come last when sorting by last played,
-        // and ties fall back to the name.
+        // In the chosen order, favorites included. WADs never played come last when sorting by last or time
+        // played, and ties fall back to the name.
         public List<string> Sort(IEnumerable<string> names)
         {
-            var ordered = SortOrder == WadSortOrder.LastPlayed
-                ? names.OrderByDescending(n => GetLastPlayed(n) ?? DateTime.MinValue)
-                    .ThenBy(n => n, StringComparer.OrdinalIgnoreCase)
-                : names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase);
+            var ordered = SortOrder switch
+            {
+                WadSortOrder.LastPlayed => names.OrderByDescending(n => GetLastPlayed(n) ?? DateTime.MinValue)
+                    .ThenBy(n => n, StringComparer.OrdinalIgnoreCase),
+                WadSortOrder.PlayTime => names.OrderByDescending(GetPlayTime).ThenBy(n => n, StringComparer.OrdinalIgnoreCase),
+                _ => names.OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+            };
 
             return [.. ordered];
         }
@@ -262,7 +293,8 @@ namespace Doomer.Services
                 Favorites = [.. _favorites.Order(StringComparer.OrdinalIgnoreCase)],
                 Completed = [.. _completed.Order(StringComparer.OrdinalIgnoreCase)],
                 LastPlayed = new(_lastPlayed, StringComparer.OrdinalIgnoreCase),
-                PlayCount = new(_playCount, StringComparer.OrdinalIgnoreCase)
+                PlayCount = new(_playCount, StringComparer.OrdinalIgnoreCase),
+                PlaySeconds = new(_playSeconds, StringComparer.OrdinalIgnoreCase)
             };
 
             AtomicFile.WriteAllText(_filePath, JsonSerializer.Serialize(data, JsonOptions));
@@ -278,6 +310,7 @@ namespace Doomer.Services
             public List<string>? Completed { get; set; }
             public Dictionary<string, DateTime>? LastPlayed { get; set; }
             public Dictionary<string, int>? PlayCount { get; set; }
+            public Dictionary<string, long>? PlaySeconds { get; set; }
         }
     }
 }

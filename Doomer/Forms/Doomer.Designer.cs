@@ -28,6 +28,7 @@ namespace Doomer.Forms
             sortToolStripMenuItem = new ToolStripMenuItem();
             sortByNameToolStripMenuItem = new ToolStripMenuItem();
             sortByLastPlayedToolStripMenuItem = new ToolStripMenuItem();
+            sortByPlayTimeToolStripMenuItem = new ToolStripMenuItem();
             viewToolStripMenuItem = new ToolStripMenuItem();
             favoritesOnlyToolStripMenuItem = new ToolStripMenuItem();
             hideCompletedToolStripMenuItem = new ToolStripMenuItem();
@@ -100,7 +101,7 @@ namespace Doomer.Forms
             //
             // sortToolStripMenuItem
             //
-            sortToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { sortByNameToolStripMenuItem, sortByLastPlayedToolStripMenuItem });
+            sortToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { sortByNameToolStripMenuItem, sortByLastPlayedToolStripMenuItem, sortByPlayTimeToolStripMenuItem });
             sortToolStripMenuItem.Name = "sortToolStripMenuItem";
             sortToolStripMenuItem.Size = new Size(44, 23);
             sortToolStripMenuItem.Text = "Sort";
@@ -118,6 +119,13 @@ namespace Doomer.Forms
             sortByLastPlayedToolStripMenuItem.Size = new Size(180, 24);
             sortByLastPlayedToolStripMenuItem.Text = "By last played";
             sortByLastPlayedToolStripMenuItem.Click += SortByLastPlayedToolStripMenuItem_Click;
+            //
+            // sortByPlayTimeToolStripMenuItem
+            //
+            sortByPlayTimeToolStripMenuItem.Name = "sortByPlayTimeToolStripMenuItem";
+            sortByPlayTimeToolStripMenuItem.Size = new Size(180, 24);
+            sortByPlayTimeToolStripMenuItem.Text = "By time played";
+            sortByPlayTimeToolStripMenuItem.Click += SortByPlayTimeToolStripMenuItem_Click;
             //
             // viewToolStripMenuItem
             // 
@@ -321,6 +329,7 @@ namespace Doomer.Forms
         private ToolStripMenuItem sortToolStripMenuItem;
         private ToolStripMenuItem sortByNameToolStripMenuItem;
         private ToolStripMenuItem sortByLastPlayedToolStripMenuItem;
+        private ToolStripMenuItem sortByPlayTimeToolStripMenuItem;
         private ToolStripMenuItem viewToolStripMenuItem;
         private ToolStripMenuItem favoritesOnlyToolStripMenuItem;
         private ToolStripMenuItem hideCompletedToolStripMenuItem;

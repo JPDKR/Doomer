@@ -94,6 +94,7 @@ namespace Doomer.Forms
             sortToolStripMenuItem.Text = Strings.MenuSort;
             sortByNameToolStripMenuItem.Text = Strings.MenuSortByName;
             sortByLastPlayedToolStripMenuItem.Text = Strings.MenuSortByLastPlayed;
+            sortByPlayTimeToolStripMenuItem.Text = Strings.MenuSortByPlayTime;
             viewToolStripMenuItem.Text = Strings.MenuView;
             favoritesOnlyToolStripMenuItem.Text = Strings.MenuFavoritesOnly;
             favoritesOnlyToolStripMenuItem.ToolTipText = Strings.MenuFavoritesOnlyTooltip;

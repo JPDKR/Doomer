@@ -2,6 +2,11 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.20.1 - 2026-12-29
+- Editing a batch written by hand no longer loses the arguments before its paths, or takes DSDA Doom for GZDoom because of them.
+- Saving it no longer replaces another line, like a "copy", instead of the command.
+- Batches with paths without quotes, options in another order, "start" or lines joined with "^" are understood.
+
 ## 1.20.0 - 2026-12-29
 - New filter in the View menu to list only the WADs with a Doom Wiki page.
 

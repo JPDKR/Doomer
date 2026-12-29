@@ -88,6 +88,15 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void UpdateCommand_UpdatesPathsWithoutQuotes()
+        {
+            FileMove[] moves = [new("D:\\down\\sigil.wad", "D:\\my wads\\sigil.wad")];
+
+            Assert.Equal("gzdoom -iwad doom.wad -file \"D:\\my wads\\sigil.wad\" D:\\down\\other.wad",
+                WadMoveService.UpdateCommand("gzdoom -iwad doom.wad -file D:\\down\\sigil.wad D:\\down\\other.wad", null, moves));
+        }
+
+        [Fact]
         public void UpdateCommand_ReturnsNullWhenNothingMoved()
         {
             List<FileMove> moves = [new("C:\\Downloads\\sigil.wad", "D:\\wads\\sigil.wad")];

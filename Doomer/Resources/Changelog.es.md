@@ -2,6 +2,11 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.20.1 - 2026-12-29
+- Editar un batch escrito a mano ya no pierde los argumentos que están antes de las rutas, ni confunde DSDA Doom con GZDoom por ellos.
+- Guardarlo ya no reemplaza otra línea, como un "copy", en lugar del comando.
+- Se entienden los batches con rutas sin comillas, opciones en otro orden, "start" o líneas unidas con "^".
+
 ## 1.20.0 - 2026-12-29
 - Nuevo filtro en el menú Ver para mostrar solo los WADs con página de Doom Wiki.
 

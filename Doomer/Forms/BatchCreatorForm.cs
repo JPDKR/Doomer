@@ -766,11 +766,12 @@ namespace Doomer.Forms
                 _tempFiles.Add(downloaded);
             }
 
-            AppliedMoves appliedMoves;
+            var appliedMoves = new AppliedMoves();
 
             try
             {
-                appliedMoves = WadMoveService.Apply(moves);
+                if (moves.Count > 0)
+                    await MoveFilesAsync(() => appliedMoves = WadMoveService.Apply(moves));
             }
             catch (Exception ex)
             {
@@ -799,7 +800,9 @@ namespace Doomer.Forms
                 if (batchMoved)
                     TryMove(path, _editingFilePath!);
 
-                appliedMoves.Undo();
+                if (moves.Count > 0)
+                    await MoveFilesAsync(appliedMoves.Undo);
+
                 MessageBox.Show(string.Format(Strings.SaveBatchError, ex.Message), Strings.BatchCreationTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -846,6 +849,27 @@ namespace Doomer.Forms
 
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        // Moving to another drive copies the files whole, which can take a while, so it's done in the background with
+        // the form disabled meanwhile.
+        private async Task MoveFilesAsync(Action move)
+        {
+            var buttonText = btnCreate.Text;
+            btnCreate.Text = Strings.MovingFiles;
+            Enabled = false;
+            UseWaitCursor = true;
+
+            try
+            {
+                await Task.Run(move);
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                Enabled = true;
+                btnCreate.Text = buttonText;
+            }
         }
 
         private void DeleteExtractedFolder()

@@ -73,10 +73,11 @@ namespace Doomer.Options
 
             try
             {
-                Ports = config.GetSection("Ports").Get<PortsSettings>() ?? new();
-                Folders = config.GetSection("Folders").Get<FoldersSettings>() ?? new();
-                IWads = config.GetSection("IWads").Get<IWadsSettings>() ?? new();
-                Interface = config.GetSection("Interface").Get<InterfaceSettings>() ?? new();
+                var settings = SettingsFile.Bind(config);
+                Ports = settings.Ports;
+                Folders = settings.Folders;
+                IWads = settings.IWads;
+                Interface = settings.Interface;
             }
             finally
             {
@@ -119,6 +120,14 @@ namespace Doomer.Options
         };
 
         public static string Serialize(AppSettingsRoot settings) => JsonSerializer.Serialize(settings, JsonOptions);
+
+        // The settings a configuration holds. One left out, or written as null by hand, keeps its default: the binder
+        // would otherwise set it to null (or a number to 0), which the app doesn't expect.
+        public static AppSettingsRoot Bind(IConfiguration config) =>
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(config.AsEnumerable().Where(s => s.Value is not null))
+                .Build()
+                .Get<AppSettingsRoot>() ?? new();
 
         // An extension the way the settings keep it, e.g. ".bat", adding the dot when it's left out ("bat").
         // False when it can't end a file name: empty, just ".", ending in a dot, or with spaces or characters

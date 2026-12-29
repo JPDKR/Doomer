@@ -23,17 +23,35 @@ namespace Doomer.Tests
             """;
 
         // Reads the JSON the way AppConfiguration does, so the test checks what the app would get.
-        private static AppSettingsRoot Bind(string json)
-        {
-            var config = new ConfigurationBuilder().AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(json))).Build();
+        private static AppSettingsRoot Bind(string json) =>
+            SettingsFile.Bind(new ConfigurationBuilder().AddJsonStream(new MemoryStream(Encoding.UTF8.GetBytes(json))).Build());
 
-            return new AppSettingsRoot
+        [Theory]
+        [InlineData("{}")]
+        [InlineData("""{ "Ports": null, "Folders": {}, "IWads": null, "Interface": null }""")]
+        [InlineData("""
             {
-                Ports = config.GetSection("Ports").Get<PortsSettings>() ?? new(),
-                Folders = config.GetSection("Folders").Get<FoldersSettings>() ?? new(),
-                IWads = config.GetSection("IWads").Get<IWadsSettings>() ?? new(),
-                Interface = config.GetSection("Interface").Get<InterfaceSettings>() ?? new()
-            };
+              "Ports": { "GZDoom": { "Path": null, "Plugins": null }, "DSDADoom": null },
+              "Folders": { "Batches": { "Path": null, "Extension": null }, "Images": { "Extension": null }, "Wads": { "Path": null } },
+              "IWads": { "Doom": null },
+              "Interface": { "Language": null, "Icons": { "Width": null, "KeepAspectRatio": null } }
+            }
+            """)]
+        public void Bind_KeepsTheDefaults_OfSettingsLeftOutOrNull(string json) =>
+            Assert.Equal(SettingsFile.Serialize(new AppSettingsRoot()), SettingsFile.Serialize(Bind(json)));
+
+        [Fact]
+        public void Bind_ReadsBackWhatWasSaved()
+        {
+            var saved = SettingsFile.Serialize(new AppSettingsRoot
+            {
+                Ports = new() { GZDoom = new() { Path = "D:\\gzdoom\\gzdoom.exe", Plugins = "" }, DSDADoom = new() { Path = "E:\\dsda.exe" } },
+                Folders = new() { Batches = new() { Path = "D:\\Música", Extension = ".cmd" }, Images = new() { Extension = ".jpg" } },
+                IWads = new() { Tnt = "D:\\TNT.WAD" },
+                Interface = new() { Language = "es", Icons = new() { Width = 200, Height = 150, Padding = 0, KeepAspectRatio = false } }
+            });
+
+            Assert.Equal(saved, SettingsFile.Serialize(Bind(saved)));
         }
 
         [Fact]

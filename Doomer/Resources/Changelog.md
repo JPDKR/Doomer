@@ -2,6 +2,11 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.19.1 - 2026-12-29
+- A damaged favorites and play history file is copied before anything is saved over it, and you're told about it.
+- Opening Doomer while it's already open shows its window instead of opening a second one, which could lose changes.
+- A batch with a "pause" no longer stays running forever, and its errors are shown.
+
 ## 1.19.0 - 2026-12-29
 - New Library menu with Refresh List, Mark all as favorites and Mark all as completed. View keeps only the filters.
 - New Help menu with the keyboard shortcuts and About Doomer, which shows the changes in every version.

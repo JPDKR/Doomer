@@ -23,7 +23,7 @@ namespace Doomer.Tests
             var info = BatchLaunchService.CreateStartInfo("C:\\Batchs\\Ancient Aliens.bat");
 
             Assert.Equal("cmd.exe", info.FileName);
-            Assert.Equal("/d /c \"\"C:\\Batchs\\Ancient Aliens.bat\"\"", info.Arguments);
+            Assert.Equal("/d /c \"\"C:\\Batchs\\Ancient Aliens.bat\" & call exit %^errorlevel%\"", info.Arguments);
             Assert.True(info.CreateNoWindow);
             Assert.False(info.UseShellExecute);
         }
@@ -34,6 +34,26 @@ namespace Doomer.Tests
             var path = WriteBatch("ok & fine.bat", "exit /b 0");
 
             Assert.Null(await BatchLaunchService.RunAsync(path));
+        }
+
+        [Fact]
+        public async Task RunAsync_DoesntWaitForAKey_WhenTheBatchPauses()
+        {
+            var path = WriteBatch("pause.bat", "@echo off\r\ncd .\r\npause\r\n");
+
+            Assert.Null(await BatchLaunchService.RunAsync(path).WaitAsync(TimeSpan.FromSeconds(20)));
+        }
+
+        [Theory]
+        [InlineData("pause.bat")]
+        [InlineData("100% a & b ^ c!.bat")]
+        public async Task RunAsync_ReturnsTheErrors_WhenTheBatchPausesAfterFailing(string name)
+        {
+            var path = WriteBatch(name, "@echo off\r\n\"C:\\nope\\gzdoom-missing.exe\" -iwad \"doom2.wad\"\r\npause\r\n");
+
+            var errors = await BatchLaunchService.RunAsync(path).WaitAsync(TimeSpan.FromSeconds(20));
+
+            Assert.False(string.IsNullOrWhiteSpace(errors));
         }
 
         [Fact]

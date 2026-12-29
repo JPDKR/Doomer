@@ -32,6 +32,34 @@ namespace Doomer.UI
             }
         }
 
+        // Lets another process bring its window to the front, which Windows only allows from the one in use.
+        public static void AllowAnyProcess() => AllowSetForegroundWindow(ASFW_ANY);
+
+        // Brings a window to the front, the size it was (maximized included) if it's minimized.
+        public static void Show(Form form)
+        {
+            if (form.WindowState == FormWindowState.Minimized)
+                ShowWindow(form.Handle, SW_RESTORE);
+
+            // The dialog open over it, if any, is the one that can be used.
+            SetForegroundWindow(GetLastActivePopup(form.Handle));
+        }
+
+        private const int ASFW_ANY = -1;
+        private const int SW_RESTORE = 9;
+
+        [DllImport("user32.dll")]
+        private static extern bool AllowSetForegroundWindow(int processId);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr window, int command);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetForegroundWindow(IntPtr window);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetLastActivePopup(IntPtr window);
+
         [DllImport("user32.dll")]
         private static extern IntPtr GetForegroundWindow();
 

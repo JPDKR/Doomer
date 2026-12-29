@@ -138,6 +138,15 @@ Open Settings to fix the path.</value>
   <data name="MenuCompleted" xml:space="preserve">
     <value>Completed</value>
   </data>
+  <data name="LibraryLoadError" xml:space="preserve">
+    <value>Couldn't read your favorites and play history, so the list starts without them:
+{0}
+
+{1}
+
+Before anything new is saved, that file will be copied to:
+{2}</value>
+  </data>
   <data name="LibrarySaveError" xml:space="preserve">
     <value>Couldn't save the change:
 {0}</value>

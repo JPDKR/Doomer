@@ -38,6 +38,47 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void DamagedFile_IsCopiedBeforeItsSavedOver()
+        {
+            const string damaged = "{ \"Favorites\": [\"Sunlust\"], ";
+            File.WriteAllText(FilePath, damaged);
+
+            var library = new LibraryService(FilePath);
+            Assert.NotNull(library.LoadError);
+            Assert.False(File.Exists(library.BackupFilePath));
+
+            library.SetFavorite("Sigil", true);
+            library.SetFavorite("Eviternity", true);
+
+            Assert.Equal(damaged, File.ReadAllText(library.BackupFilePath));
+            Assert.Null(new LibraryService(FilePath).LoadError);
+            Assert.True(new LibraryService(FilePath).IsFavorite("Sigil"));
+        }
+
+        [Fact]
+        public void LockedFile_IsNeverSavedOverWithoutACopy()
+        {
+            new LibraryService(FilePath).SetFavorite("Sunlust", true);
+            var original = File.ReadAllText(FilePath);
+            LibraryService library;
+
+            using (File.Open(FilePath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                library = new LibraryService(FilePath);
+                Assert.NotNull(library.LoadError);
+                Assert.Throws<IOException>(() => library.SetFavorite("Sigil", true));
+            }
+
+            Assert.Equal(original, File.ReadAllText(FilePath));
+
+            library.SetFavorite("Sigil", true);
+            Assert.Equal(original, File.ReadAllText(library.BackupFilePath));
+        }
+
+        [Fact]
+        public void MissingFile_IsNotAnError() => Assert.Null(new LibraryService(FilePath).LoadError);
+
+        [Fact]
         public void Changes_AreKeptAcrossRestarts()
         {
             var library = new LibraryService(FilePath);

@@ -2,6 +2,11 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.19.1 - 2026-12-29
+- Si el archivo de favoritos e historial está dañado, se copia antes de guardar algo encima, y se avisa.
+- Abrir Doomer cuando ya está abierto muestra su ventana en lugar de abrir una segunda, que podía hacer perder cambios.
+- Un batch con "pause" ya no queda en ejecución para siempre, y se muestran sus errores.
+
 ## 1.19.0 - 2026-12-29
 - Nuevo menú Biblioteca con Actualizar lista, Marcar todos como favoritos y Marcar todos como completados. En Ver quedan solo los filtros.
 - Nuevo menú Ayuda con los atajos de teclado y Acerca de Doomer, que muestra los cambios de cada versión.

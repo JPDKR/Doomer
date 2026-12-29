@@ -203,3 +203,7 @@ The `Release` workflow builds the installer for that version and attaches it to 
 ## Roadmap
 
 - [x] Support multiple WAD/plugin files per batch.
+
+## License
+
+[MIT](LICENSE)

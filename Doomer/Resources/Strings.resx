@@ -15,6 +15,9 @@
   <data name="MenuAddBatch" xml:space="preserve">
     <value>Add Batch File</value>
   </data>
+  <data name="MenuLibrary" xml:space="preserve">
+    <value>Library</value>
+  </data>
   <data name="MenuRefresh" xml:space="preserve">
     <value>Refresh List</value>
   </data>
@@ -692,5 +695,23 @@ Fix the file, or open Settings to set them again (saving them replaces the file)
   </data>
   <data name="DownloadTooLarge" xml:space="preserve">
     <value>The file is larger than {0} MB, which is too much for an image.</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>About Doomer</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0} · By {1}</value>
+  </data>
+  <data name="AboutChangelog" xml:space="preserve">
+    <value>Changes in each version</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="CantOpenWebPage" xml:space="preserve">
+    <value>Can't open the web page: {0}</value>
   </data>
 </root>

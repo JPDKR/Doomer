@@ -1,0 +1,133 @@
+# Historial de cambios
+
+Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
+
+## 1.19.0 - 2026-12-29
+- Nuevo menú Biblioteca con Actualizar lista, Marcar todos como favoritos y Marcar todos como completados. En Ver quedan solo los filtros.
+- Nuevo menú Ayuda con los atajos de teclado y Acerca de Doomer, que muestra los cambios de cada versión.
+
+## 1.18.0 - 2026-12-28
+- Nuevo menú Ver con los filtros Favoritos y Ocultar completados. Se pone dorado mientras alguno está activo.
+- Se pueden marcar o desmarcar todos los WADs a la vez como favoritos o completados.
+
+## 1.17.2 - 2026-12-23
+- El cambio de idioma se aplica a toda la app sin reiniciarla.
+- Los botones Agregar del formulario de batch ya no cortan su texto en español.
+
+## 1.17.1 - 2026-12-23
+- Solo cambios internos.
+
+## 1.17.0 - 2026-12-23
+- El fondo del botón de cada WAD se llena con el color principal de su ícono.
+- El ancho y el alto de los íconos mantienen su proporción en Configuración, y por defecto son de 120 x 90.
+
+## 1.16.0 - 2026-12-22
+- Nuevo botón en Configuración para restablecer el tamaño y el margen de los íconos.
+- Los íconos mantienen su proporción al ajustarse al botón.
+
+## 1.15.0 - 2026-12-21
+- Todo se puede hacer desde el teclado. Presiona F1 para ver los atajos.
+- El WAD seleccionado tiene un borde blanco mientras usas el teclado.
+
+## 1.14.0 - 2026-12-21
+- Una actualización que rechazas sigue disponible desde la versión en la barra de estado.
+
+## 1.13.0 - 2026-12-21
+- La búsqueda se puede limpiar con un botón o con Esc.
+- Al iniciar un WAD con 0 partidas, su contador pasa a 1.
+
+## 1.12.0 - 2026-12-10
+- Haz clic en el contador de partidas de un WAD para sumar una, o clic derecho para volverlo a 0.
+- La lista de IWADs siempre ofrece DOOM, Doom II, TNT y The Plutonia Experiment.
+- La carpeta de un archivo comprimido importado puede tener un nombre distinto al de su batch.
+- Se corrigió el espacio vacío que quedaba al final de la lista después de minimizar la ventana.
+
+## 1.11.1 - 2026-12-01
+- Iniciar un WAD ya no cambia su contador de partidas, que se ajusta a mano.
+
+## 1.11.0 - 2026-11-03
+- Cada WAD lleva la cuenta de las veces que se jugó.
+- Los batches con acentos o % en sus rutas se inician correctamente.
+- Al editar un batch escrito a mano se conservan las líneas que no escribe Doomer.
+- No se puede editar ni borrar un batch mientras su juego está abierto.
+- Si falla el guardado de un batch, los archivos que movió o reemplazó vuelven a su lugar.
+- Un batch nuevo guardado sobre otro ya no hereda su ícono, sus marcas ni su contador.
+- Se borra la carpeta extraída de un archivo comprimido si la importación se cancela o falla.
+- Un archivo de configuración dañado ya no impide que la app se inicie.
+- Las descargas de imágenes tienen un límite de 20 MB, y las que se traban se cancelan.
+
+## 1.10.0 - 2026-10-28
+- Los WADs se pueden marcar como completados, y los completados se pueden ocultar de la lista.
+- Doomer se minimiza mientras juegas y vuelve cuando se cierra el juego.
+- Los favoritos siguen el orden elegido en lugar de ir siempre primero.
+
+## 1.9.1 - 2026-10-27
+- Se aceptan direcciones de Doom Wiki con espacios.
+- Un mensaje explica por qué la lista está vacía cuando no hay favoritos para mostrar.
+
+## 1.9.0 - 2026-10-27
+- Nuevo filtro para ver solo tus favoritos.
+
+## 1.8.0 - 2026-10-27
+- Los favoritos muestran una estrella en la que puedes hacer clic para marcarlos o desmarcarlos.
+- Cada WAD puede tener su página de Doom Wiki, que se abre desde su menú o su ícono de globo.
+
+## 1.7.0 - 2026-10-27
+- El IWAD de cada juego se puede definir en Configuración y elegir por su nombre.
+- El botón de un WAD muestra un indicador de carga mientras se inicia su juego.
+
+## 1.6.11 - 2026-10-22
+- Los batches pueden tener argumentos adicionales, como -skill 4 o -complevel 9.
+- Al editar un batch se puede cambiar su nombre y reemplazar su imagen.
+- Los archivos extra de un WAD se mueven con él, y se actualizan los otros batches que los usan.
+- Una imagen elegida con Examinar se copia en lugar de moverse.
+- Un juego que ya está abierto no se vuelve a iniciar.
+- Configuración revisa las extensiones de archivo antes de guardar.
+- Se borran las imágenes temporales que quedaban sin usar.
+
+## 1.6.0 - 2026-10-21
+- El archivo de configuración se organiza en ports, carpetas e interfaz. Los anteriores se convierten automáticamente.
+
+## 1.5.1 - 2026-10-21
+- Los menús contextuales usan el tema oscuro.
+
+## 1.5.0 - 2026-10-21
+- Los WADs se pueden ordenar por nombre o por última vez jugado, y marcar como favoritos.
+- Los juegos se inician sin una ventana de consola. Si un batch falla, se muestra su error.
+- Los batches pueden tener varios plugins, elegidos de la carpeta de plugins.
+- El IWAD se puede elegir de una lista.
+- Se pueden soltar archivos comprimidos en la ventana principal, y archivos extra en su lista.
+- Se agregaron Cambiar imagen, Abrir carpeta del WAD y Duplicar al menú del clic derecho de los WADs.
+- Las actualizaciones se verifican antes de instalarse, y se puede omitir una versión.
+
+## 1.4.0 - 2026-10-21
+- Los archivos extra se manejan en una lista, con botones para agregarlos y quitarlos.
+
+## 1.3.0 - 2026-10-15
+- La app está disponible en español, y el idioma se puede elegir en Configuración.
+- Los WADs se cargan en segundo plano, así la ventana no se congela.
+- Los batches pueden cargar archivos extra, como parches .deh y .bex.
+- Los batches con archivos .pk3 o .pk7 siempre usan GZDoom.
+- La barra de estado muestra la versión de la app.
+
+## 1.2.1 - 2026-10-14
+- El instalador muestra a Dekar como editor.
+
+## 1.2.0 - 2026-10-13
+- Se pueden crear batches a partir de un archivo .zip, .rar o .7z.
+- La imagen de un batch se puede descargar de una dirección o pegar con Ctrl+V.
+- Configuración se abre desde un botón con un engranaje.
+
+## 1.1.3 - 2026-10-07
+- Los WADs se mueven a una carpeta a tu elección al guardar un batch.
+- Los botones Examinar del formulario de batch están alineados con sus cuadros de texto.
+
+## 1.1.2 - 2026-10-07
+- Sin cambios respecto de la 1.1.0.
+
+## 1.1.0 - 2026-10-06
+- Primera versión con instalador. Desde entonces la app se actualiza sola.
+- Lista de WADs con sus íconos, búsqueda y tema oscuro.
+- Los batches se pueden crear, editar y borrar desde la app, con su imagen.
+- Compatible con GZDoom y DSDA Doom.
+- Pantalla de configuración para los ejecutables y las carpetas.

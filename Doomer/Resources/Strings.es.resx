@@ -15,6 +15,9 @@
   <data name="MenuAddBatch" xml:space="preserve">
     <value>Agregar batch</value>
   </data>
+  <data name="MenuLibrary" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
   <data name="MenuRefresh" xml:space="preserve">
     <value>Actualizar lista</value>
   </data>
@@ -692,5 +695,23 @@ Corrige el archivo, o abre Configuración para volver a cargarla (al guardarla s
   </data>
   <data name="DownloadTooLarge" xml:space="preserve">
     <value>El archivo pesa más de {0} MB, demasiado para una imagen.</value>
+  </data>
+  <data name="MenuHelp" xml:space="preserve">
+    <value>Ayuda</value>
+  </data>
+  <data name="AboutTitle" xml:space="preserve">
+    <value>Acerca de Doomer</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Versión {0} · Por {1}</value>
+  </data>
+  <data name="AboutChangelog" xml:space="preserve">
+    <value>Cambios de cada versión</value>
+  </data>
+  <data name="CloseButton" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="CantOpenWebPage" xml:space="preserve">
+    <value>No se puede abrir la página web: {0}</value>
   </data>
 </root>

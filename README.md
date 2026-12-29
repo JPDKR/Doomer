@@ -76,7 +76,7 @@ The main window lists one button per batch file found in `Folders.Batches.Path`,
 
 Click a button to run its batch file. It runs without a console window; if it fails (e.g. the executable was moved), Doomer shows the error instead. While the game loads, its button shows **Loading...** and the rest of the window can't be used; once the game's window comes to the front (or after 20 seconds if it never does), Doomer minimizes itself, and it comes back when you close the game. Switching to a window that was already open while the game loads doesn't count as the game showing up. While a WAD's game is open, clicking its button again (or double-clicking it) doesn't launch a second copy; the status bar says it's already running. While it's open, its batch can't be edited, deleted or given a Doom Wiki URL: cmd keeps reading the batch file until the game closes, so changing it then would break the launch. Close the game first.
 
-Use **Sort** in the menu to list the WADs **By name** or **By last played** (most recent first; WADs never played go last). Mark the ones you play the most as **Favorite** from their right-click menu: they get a gold border and a star in the corner, and stay where the sort order puts them. You can also click that star (it shows up when you hover over a WAD) to mark or unmark it. Choose **View > Favorites** in the menu to list only your favorites (the search still applies); choose it again to list them all. Mark the WADs you've finished as **Completed** from their right-click menu or with the check in their bottom-left corner (it shows up when you hover over a WAD): their image is shaded and the check stays green. Choose **View > Hide completed** to leave them out of the list, so it only shows what you have left to play (it can be combined with the favorites filter); a WAD you mark as completed while it's on goes away. Each filter has a check mark while it's on, and **View** itself turns gold. **View > Mark all as favorites** and **View > Mark all as completed** mark every WAD at once, including those the search or a filter hides, after asking you to confirm; once all of them are marked, the same option unmarks them all. Each WAD keeps a count of the times you've played it, which you set yourself: launching a WAD only changes it the first time, when it goes from 0 to 1. Click the count in its top-right corner (it shows up when you hover over a WAD) to add one, right-click it to set it back to 0, or use **Times played...** in its right-click menu to enter any number. A WAD with a count above 1 always shows it (**×2**, **×3**...). Favorites, completed WADs, play history, the sort order and the filters are kept in `%AppData%\Doomer\library.json`.
+Use **Sort** in the menu to list the WADs **By name** or **By last played** (most recent first; WADs never played go last). Mark the ones you play the most as **Favorite** from their right-click menu: they get a gold border and a star in the corner, and stay where the sort order puts them. You can also click that star (it shows up when you hover over a WAD) to mark or unmark it. Choose **View > Favorites** in the menu to list only your favorites (the search still applies); choose it again to list them all. Mark the WADs you've finished as **Completed** from their right-click menu or with the check in their bottom-left corner (it shows up when you hover over a WAD): their image is shaded and the check stays green. Choose **View > Hide completed** to leave them out of the list, so it only shows what you have left to play (it can be combined with the favorites filter); a WAD you mark as completed while it's on goes away. Each filter has a check mark while it's on, and **View** itself turns gold. **Library > Mark all as favorites** and **Library > Mark all as completed** mark every WAD at once, including those the search or a filter hides, after asking you to confirm; once all of them are marked, the same option unmarks them all. Each WAD keeps a count of the times you've played it, which you set yourself: launching a WAD only changes it the first time, when it goes from 0 to 1. Click the count in its top-right corner (it shows up when you hover over a WAD) to add one, right-click it to set it back to 0, or use **Times played...** in its right-click menu to enter any number. A WAD with a count above 1 always shows it (**×2**, **×3**...). Favorites, completed WADs, play history, the sort order and the filters are kept in `%AppData%\Doomer\library.json`.
 
 Right-click any WAD button to:
 
@@ -95,13 +95,13 @@ Pressing on one of the corner icons (star, check, globe or count) and releasing 
 
 ### Keyboard
 
-Everything can be done from the keyboard. Press **F1** in the main window to see these shortcuts:
+Everything can be done from the keyboard. Press **F1** in the main window, or choose **Help > Keyboard shortcuts**, to see these shortcuts:
 
 | Key | Does |
 |---|---|
 | **Ctrl+N** | Add a batch |
 | **Ctrl+F** | Go to the search box (**Esc** clears it; **Esc** again or **↓** goes back to the WADs) |
-| **F5** | Refresh the list |
+| **F5** | Refresh the list (also **Library > Refresh List**) |
 | **Ctrl+,** | Settings |
 | **Ctrl+U** | Update, when a new version is available |
 
@@ -120,6 +120,10 @@ On the selected WAD (it gets a white ring once you use the keyboard):
 | **W** | Open its Doom Wiki page |
 
 In the batch form and in Settings, **Enter** saves and **Esc** closes without saving.
+
+### About Doomer
+
+**Help > About Doomer** shows the installed version, a link to this repository and the changes in every version. They come from `Doomer/Resources/Changelog.md` and its translation, `Changelog.es.md`, which are part of the app, so they show without a connection.
 
 ## Adding a new batch file
 
@@ -181,7 +185,7 @@ This publishes a self-contained, single-file build of the app (bundling the .NET
 
 On startup, Doomer checks the [latest GitHub release](https://github.com/JPDKR/Doomer/releases/latest). If its tag is newer than the installed version, the app offers to update: it downloads the `DoomerSetup-<version>.exe` attached to the release, checks it against the SHA-256 GitHub publishes for it, installs it silently and relaunches. An installer that doesn't match, or a release without that hash, isn't run. Choosing **Skip this version** stops it from asking about that version again; a newer one is still offered. Whether you choose **Not now** or **Skip this version**, the version in the status bar turns into a green **↑ v… available** until you update: click it (or press **Ctrl+U**) to update. Your settings live in `%AppData%\Doomer`, so updating doesn't touch them.
 
-To publish a new version, push a version tag:
+To publish a new version, first add what changed to both `Doomer/Resources/Changelog.md` and `Changelog.es.md`, under a `## <version> - <date>` heading at the top (a test checks that both have the same versions). Then push a version tag:
 
 ```
 git tag v1.1.0

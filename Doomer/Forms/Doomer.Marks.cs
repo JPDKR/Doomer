@@ -1,4 +1,5 @@
 using Doomer.Resources;
+using Doomer.Services;
 using Doomer.UI;
 
 namespace Doomer.Forms
@@ -6,7 +7,7 @@ namespace Doomer.Forms
     // What the user keeps about each WAD: favorite, completed and times played.
     public partial class Doomer
     {
-        // A favorite gets a gold border; the tooltip shows whether it's a favorite and whether it's completed.
+        // A favorite gets a gold border; the tooltip shows whether it's a favorite and completed, and the time played.
         private void ApplyMarkStyle(Button boton)
         {
             var favorite = _library.IsFavorite(boton.Name);
@@ -14,7 +15,10 @@ namespace Doomer.Forms
             boton.FlatAppearance.BorderColor = favorite ? Theme.Favorite : Theme.Accent;
             boton.FlatAppearance.BorderSize = favorite ? 2 : 1;
             boton.Invalidate();
-            _wadTooltip.SetToolTip(boton, (favorite ? "★ " : "") + (completed ? "✓ " : "") + boton.Name);
+
+            var time = _library.GetPlayTime(boton.Name);
+            _wadTooltip.SetToolTip(boton, (favorite ? "★ " : "") + (completed ? "✓ " : "") + boton.Name +
+                (time > TimeSpan.Zero ? "\n" + string.Format(Strings.PlayTimeTooltip, PlayTimeText.Format(time)) : ""));
         }
 
         private void ToggleFavorite(Button boton)

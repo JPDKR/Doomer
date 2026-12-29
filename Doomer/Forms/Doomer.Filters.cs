@@ -84,11 +84,14 @@ namespace Doomer.Forms
         {
             sortByNameToolStripMenuItem.Checked = _library.SortOrder == WadSortOrder.Name;
             sortByLastPlayedToolStripMenuItem.Checked = _library.SortOrder == WadSortOrder.LastPlayed;
+            sortByPlayTimeToolStripMenuItem.Checked = _library.SortOrder == WadSortOrder.PlayTime;
         }
 
         private void SortByNameToolStripMenuItem_Click(object sender, EventArgs e) => SetSortOrder(WadSortOrder.Name);
 
         private void SortByLastPlayedToolStripMenuItem_Click(object sender, EventArgs e) => SetSortOrder(WadSortOrder.LastPlayed);
+
+        private void SortByPlayTimeToolStripMenuItem_Click(object? sender, EventArgs e) => SetSortOrder(WadSortOrder.PlayTime);
 
         private void SetSortOrder(WadSortOrder order)
         {

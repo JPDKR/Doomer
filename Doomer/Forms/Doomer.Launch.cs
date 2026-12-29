@@ -1,6 +1,7 @@
 using Doomer.Resources;
 using Doomer.Services;
 using Doomer.UI;
+using System.Diagnostics;
 
 namespace Doomer.Forms
 {
@@ -10,6 +11,9 @@ namespace Doomer.Forms
         // The batches whose game is still open, so a double click or a second click doesn't launch it again.
         // Kept by path, so it survives the buttons being rebuilt.
         private readonly HashSet<string> _runningBatches = new(StringComparer.OrdinalIgnoreCase);
+
+        // How long each open game has been running, by its WAD's name.
+        private readonly Dictionary<string, Stopwatch> _playing = new(StringComparer.OrdinalIgnoreCase);
 
         // How long a game's button shows it's loading when its window never takes the focus.
         private static readonly TimeSpan LoadingTimeout = TimeSpan.FromSeconds(20);
@@ -127,6 +131,37 @@ namespace Doomer.Forms
             Activate();
         }
 
+        private void AddPlayTime(string name, TimeSpan time)
+        {
+            // Like the date it was played, not worth interrupting the user if it can't be saved.
+            try
+            {
+                _library.AddPlayTime(name, time);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+
+            if (IsDisposed)
+                return;
+
+            if (flowLayoutPanel1.Controls[name] is Button boton)
+                ApplyMarkStyle(boton);
+
+            if (_library.SortOrder == WadSortOrder.PlayTime)
+                ApplyOrder();
+        }
+
+        // Closed with a game still open, Doomer can't tell when it ends, so it keeps the time until now.
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            foreach (var (name, playing) in _playing)
+                AddPlayTime(name, playing.Elapsed);
+
+            _playing.Clear();
+            base.OnFormClosed(e);
+        }
+
         // Puts back when a WAD was last played, and its count, after a launch that failed.
         private void ForgetFailedLaunch(string name, (DateTime? LastPlayed, int? PlayCount) before)
         {
@@ -167,6 +202,8 @@ namespace Doomer.Forms
             if (_library.SortOrder == WadSortOrder.LastPlayed)
                 ApplyOrder();
 
+            var playing = Stopwatch.StartNew();
+            _playing[name] = playing;
             string? errors;
 
             try
@@ -175,17 +212,22 @@ namespace Doomer.Forms
             }
             catch (Exception ex)
             {
+                _playing.Remove(name);
                 gameClosed();
                 ForgetFailedLaunch(name, before);
                 MessageBox.Show(this, string.Format(Strings.CantExecuteFile, ex.Message), Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
+            // Before gameClosed, after which it can be launched again.
+            _playing.Remove(name);
             gameClosed();
 
             // A game that closed with an error after it was up was still played.
             if (errors is not null && !gameStarted())
                 ForgetFailedLaunch(name, before);
+            else
+                AddPlayTime(name, playing.Elapsed);
 
             // The console is hidden, so whatever went wrong would otherwise go unseen.
             if (errors is not null && !IsDisposed)

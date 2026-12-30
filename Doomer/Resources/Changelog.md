@@ -2,6 +2,10 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.24.0 - 2026-12-30
+- Adding a batch fills in the IWAD by the WAD's maps: DOOM or Doom II. It can be changed, and one you chose is left alone.
+- A WAD whose batch uses a file that isn't on disk anymore (the source port included) says so on its button, and shows which one when the mouse is over it.
+
 ## 1.23.1 - 2026-12-30
 - The list loads much faster when the icons are large images: Doomer keeps them scaled down instead of reading them whole every time.
 - Editing a DSDA Doom batch with -file in its arguments no longer opens an empty form.

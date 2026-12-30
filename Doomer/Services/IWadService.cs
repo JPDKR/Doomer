@@ -20,6 +20,10 @@ namespace Doomer.Services
                 Named("The Plutonia Experiment", settings.Plutonia, "plutonia.wad")
             ];
 
+        // The configured IWAD of a game.
+        public static NamedIWad For(IWadDetector.Game game, IReadOnlyList<NamedIWad> configured) =>
+            configured[game == IWadDetector.Game.Doom ? 0 : 1];
+
         private static NamedIWad Named(string name, string path, string fileName) =>
             new(name, string.IsNullOrWhiteSpace(path) ? fileName : path.Trim());
 

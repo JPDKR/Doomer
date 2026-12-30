@@ -7,7 +7,8 @@ namespace Doomer.Forms
     // What the user keeps about each WAD: favorite, completed and times played.
     public partial class Doomer
     {
-        // A favorite gets a gold border; the tooltip shows whether it's a favorite and completed, and the time played.
+        // A favorite gets a gold border; the tooltip shows whether it's a favorite and completed, the time played
+        // and the files it's missing.
         private void ApplyMarkStyle(Button boton)
         {
             var favorite = _library.IsFavorite(boton.Name);
@@ -18,7 +19,9 @@ namespace Doomer.Forms
 
             var time = _library.GetPlayTime(boton.Name);
             _wadTooltip.SetToolTip(boton, (favorite ? "★ " : "") + (completed ? "✓ " : "") + boton.Name +
-                (time > TimeSpan.Zero ? "\n" + string.Format(Strings.PlayTimeTooltip, PlayTimeText.Format(time)) : ""));
+                (time > TimeSpan.Zero ? "\n" + string.Format(Strings.PlayTimeTooltip, PlayTimeText.Format(time)) : "") +
+                (_missingFiles.TryGetValue(boton.Name, out var missing)
+                    ? "\n" + string.Format(Strings.MissingFilesTooltip, string.Join("\n", missing)) : ""));
         }
 
         private void ToggleFavorite(Button boton)

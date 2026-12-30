@@ -2,6 +2,10 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.24.0 - 2026-12-30
+- Al agregar un batch se completa el IWAD según los mapas del WAD: DOOM o Doom II. Se puede cambiar, y si ya elegiste uno no se toca.
+- Un WAD cuyo batch usa un archivo que ya no está en el disco (incluido el source port) lo avisa en su botón, y muestra cuál es al pasar el mouse por encima.
+
 ## 1.23.1 - 2026-12-30
 - La lista carga mucho más rápido cuando los íconos son imágenes grandes: Doomer los guarda reducidos en lugar de leerlos enteros cada vez.
 - Editar un batch de DSDA Doom con -file en los argumentos ya no abre un formulario vacío.

@@ -46,6 +46,47 @@ namespace Doomer.Tests
             Assert.Null(BatchFileService.GetImagePath("D:\\batchs\\Sunlust.bat", new ImageSettings { Path = folder, Extension = ".png" }));
         }
 
+        [Theory]
+        [InlineData("-file extra.wad")]
+        [InlineData("-file \"my extra.wad\" fix.deh -skill 4")]
+        [InlineData("-skill 4 -file extra.wad")]
+        public void DSDADoomCommand_KeepsAFileOptionInTheArguments(string arguments)
+        {
+            var command = BatchFileService.BuildDSDADoomCommand("E:\\DSDA\\dsda-doom.exe", "doom2", "wads/sigil", ["music.wad"], arguments);
+
+            Assert.True(BatchFileService.TryParseCommand(command, "plugins", out var port, out var iwad, out var wad,
+                out var extraFiles, out _, out var parsed));
+            Assert.Equal((SourcePort.DSDADoom, "doom2", "wads/sigil", arguments), (port, iwad, wad, parsed));
+            Assert.Equal(["music.wad"], extraFiles);
+        }
+
+        [Theory]
+        [InlineData("https://doomwiki.org/wiki/Caf%C3%A9")]
+        [InlineData("https://example.org/?q=%~a")]
+        public void WikiUrl_KeepsItsPercentSigns(string url)
+        {
+            var batch = BatchFileService.SetWikiUrl("dsda-doom a b", url);
+
+            Assert.Contains(url.Replace("%", "%%"), batch);
+            Assert.Equal(url, BatchFileService.GetWikiUrl(batch));
+        }
+
+        // The way batches were saved before the "%" were doubled.
+        [Fact]
+        public void WikiUrl_ReadsOneWithSinglePercentSigns() =>
+            Assert.Equal("https://doomwiki.org/wiki/Caf%C3%A9",
+                BatchFileService.GetWikiUrl("rem Doomer wiki: https://doomwiki.org/wiki/Caf%C3%A9\r\ndsda-doom a b"));
+
+        [Fact]
+        public void GZDoomCommand_KeepsAPluginsFolderWithPercentSigns()
+        {
+            var command = BatchFileService.BuildGZDoomCommand("gzdoom.exe", "100%~mods", "doom2", "sigil", ["smooth.pk3"]);
+
+            Assert.True(BatchFileService.TryParseCommand(command, "plugins", out _, out _, out _, out var extraFiles, out var plugins, out _));
+            Assert.Empty(extraFiles);
+            Assert.Equal(["smooth.pk3"], plugins);
+        }
+
         [Fact]
         public void IsValidFileName_AcceptsNormalName()
         {

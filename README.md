@@ -72,7 +72,7 @@ UI texts live in `Doomer/Resources/Strings.resx` (English) and one `Strings.<lan
 
 ## Using the app
 
-The main window lists one button per batch file found in `Folders.Batches.Path`, using the matching image from `Folders.Images.Path` (same file name, different extension) as its icon — falling back to plain text if no image is found. The space the image leaves free on its button is filled with the image's main color (orange for Sunlust, say); a black and white image keeps the dark background. Use the search box in the menu to filter the list by name, whatever its case or accents.
+The main window lists one button per batch file found in `Folders.Batches.Path`, using the matching image from `Folders.Images.Path` (same file name, different extension) as its icon — falling back to plain text if no image is found. The space the image leaves free on its button is filled with the image's main color (orange for Sunlust, say); a black and white image keeps the dark background. The icons are kept scaled to their buttons in `%LocalAppData%\Doomer\thumbnails`, so large images don't slow the list down; that folder can be deleted, since Doomer makes them again. Use the search box in the menu to filter the list by name, whatever its case or accents.
 
 Only one Doomer runs at a time: opening it again brings its window to the front. It opens with the size and position it had when it was closed.
 

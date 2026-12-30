@@ -21,6 +21,11 @@ namespace Doomer.Options
         // Favorites, play history and sort order (see LibraryService), next to the settings.
         public static readonly string LibraryFilePath = Path.Combine(DirectoryPath, "library.json");
 
+        // The icons scaled to their buttons (see ThumbnailCache). They can be made again, so they stay out of the
+        // roaming profile.
+        public static readonly string ThumbnailsPath = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Doomer", "thumbnails");
+
         // The update version the user chose to skip. Not in the settings, since saving those rewrites the file.
         public static readonly string SkippedUpdateFilePath = Path.Combine(DirectoryPath, "skipped-update.txt");
 

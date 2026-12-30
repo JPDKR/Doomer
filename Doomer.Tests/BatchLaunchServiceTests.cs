@@ -42,6 +42,15 @@ namespace Doomer.Tests
             Assert.Empty(BatchLaunchService.CreateStartInfo(@"\\server\batchs\Sigil.bat").WorkingDirectory);
 
         [Fact]
+        public async Task RunAsync_RunsABatchWhoseWikiUrlHasAPercentSignCmdCantExpand()
+        {
+            var path = WriteBatch("wiki.bat", BatchFileService.SetWikiUrl("@echo here> ran.txt", "https://example.org/?q=%~a"));
+
+            Assert.Null(await BatchLaunchService.RunAsync(path));
+            Assert.True(File.Exists(Path.Combine(_folder, "ran.txt")));
+        }
+
+        [Fact]
         public void ShortenErrors_KeepsAShortOneWhole() =>
             Assert.Equal("one\r\ntwo", BatchLaunchService.ShortenErrors("one\r\ntwo"));
 

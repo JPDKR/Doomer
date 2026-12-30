@@ -192,7 +192,7 @@ namespace Doomer.Services
                 $"-file \"{EscapePercent(EnsureWadExtension(wad))}\"{QuoteFiles(extraFiles)}" +
                 string.Concat(plugins.Select(p => $" \"{EscapePercent($"{pluginsFolder}/{p}")}\"")) + FormatArguments(arguments);
 
-            return plugins.Count == 0 ? command : $"{PluginsFolderMarker}{pluginsFolder}\r\n" + command;
+            return plugins.Count == 0 ? command : $"{PluginsFolderMarker}{EscapePercent(pluginsFolder)}\r\n" + command;
         }
 
         // DSDA Doom tells loose files apart by extension, so DEH/BEX patches can be passed like WADs.
@@ -248,15 +248,16 @@ namespace Doomer.Services
         public static string? GetWikiUrl(string batch)
         {
             var match = WikiUrlPattern.Match(batch);
-            return match.Success && match.Groups["url"].Length > 0 ? match.Groups["url"].Value : null;
+            return match.Success && match.Groups["url"].Length > 0 ? UnescapePercent(match.Groups["url"].Value) : null;
         }
 
         // Replaces the batch's Doom Wiki page with url, or removes it when url is empty. It goes on the first line,
-        // since a line after the command would reset the exit code the launcher checks.
+        // since a line after the command would reset the exit code the launcher checks. Its "%" are doubled because cmd
+        // expands them even in a rem, and stops the batch at one it can't, like "%~a".
         public static string SetWikiUrl(string batch, string? url)
         {
             var command = WikiUrlPattern.Replace(batch, string.Empty);
-            return string.IsNullOrWhiteSpace(url) ? command : $"{WikiUrlMarker}{url}\r\n" + command;
+            return string.IsNullOrWhiteSpace(url) ? command : $"{WikiUrlMarker}{EscapePercent(url)}\r\n" + command;
         }
 
         // An empty text means no page. Anything else has to be a web address; one typed without
@@ -313,7 +314,7 @@ namespace Doomer.Services
                 return true;
 
             var written = PluginsFolderPattern.Match(command);
-            var prefix = (written.Success ? written.Groups["folder"].Value : pluginsFolder) + "/";
+            var prefix = (written.Success ? UnescapePercent(written.Groups["folder"].Value) : pluginsFolder) + "/";
             while (extraFiles.Count > 0 && extraFiles[^1].StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
             {
                 plugins.Insert(0, extraFiles[^1][prefix.Length..]);

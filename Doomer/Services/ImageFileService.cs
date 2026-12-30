@@ -60,7 +60,12 @@ namespace Doomer.Services
         // A copy of the image scaled to fit in the box without stretching it; the button centers it.
         public static Bitmap ResizeToFit(Image image, Size box)
         {
-            var size = FitWithin(image.Size, box);
+            return Resize(image, FitWithin(image.Size, box));
+        }
+
+        // A copy of the image stretched to a size.
+        public static Bitmap Resize(Image image, Size size)
+        {
             var bitmap = new Bitmap(size.Width, size.Height);
             using var graphics = Graphics.FromImage(bitmap);
             graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;

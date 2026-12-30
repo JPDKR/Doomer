@@ -257,6 +257,15 @@ Antes de guardar algo nuevo, ese archivo se va a copiar a:
   <data name="MenuDuplicate" xml:space="preserve">
     <value>Duplicar...</value>
   </data>
+  <data name="MenuUseTitleScreen" xml:space="preserve">
+    <value>Usar pantalla de título como imagen</value>
+  </data>
+  <data name="NoTitleScreen" xml:space="preserve">
+    <value>No se encontró una pantalla de título que se pueda usar en este WAD. Si tiene una, configura tus IWADs en Configuración: la imagen puede necesitar sus colores.</value>
+  </data>
+  <data name="TitleScreenReplaceConfirm" xml:space="preserve">
+    <value>¿Reemplazar la imagen de "{0}" por la pantalla de título de su WAD?</value>
+  </data>
   <data name="ChangeImageTitle" xml:space="preserve">
     <value>Cambiar imagen</value>
   </data>

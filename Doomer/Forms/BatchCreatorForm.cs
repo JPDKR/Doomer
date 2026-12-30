@@ -901,12 +901,46 @@ namespace Doomer.Forms
                     Strings.BatchCreationTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
 
+            if (_editingFilePath is null && imageDestination is null)
+                await UseTitleScreenAsync(path, command);
+
             if (imageSaved)
                 MessageBox.Show(_editingFilePath is null ? Strings.BatchCreated : Strings.BatchUpdated,
                     Strings.BatchCreationTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             DialogResult = DialogResult.OK;
             Close();
+        }
+
+        // A new batch without an image gets its WAD's title screen, if it has one. Nobody asked for it, so nothing is said when
+        // it can't be done.
+        private async Task UseTitleScreenAsync(string batchPath, string command)
+        {
+            if (GetImagePath(batchPath) is not { } iconPath || !Directory.Exists(_folders.Images.Path) || File.Exists(iconPath))
+                return;
+
+            var iwads = AppConfiguration.IWads;
+            Enabled = false;
+            UseWaitCursor = true;
+
+            try
+            {
+                await Task.Run(() =>
+                {
+                    using var title = TitleScreenService.Find(command, _ports, iwads);
+
+                    if (title is not null)
+                        TitleScreenService.Save(title, iconPath);
+                });
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Runtime.InteropServices.ExternalException)
+            {
+            }
+            finally
+            {
+                UseWaitCursor = false;
+                Enabled = true;
+            }
         }
 
         // Moving to another drive copies the files whole, which can take a while, so it's done in the background with

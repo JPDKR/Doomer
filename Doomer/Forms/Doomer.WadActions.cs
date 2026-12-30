@@ -32,6 +32,9 @@ namespace Doomer.Forms
             var changeImageItem = new ToolStripMenuItem(Strings.MenuChangeImage);
             changeImageItem.Click += (s, e) => ChangeImage(filePath);
 
+            var titleScreenItem = new ToolStripMenuItem(Strings.MenuUseTitleScreen);
+            titleScreenItem.Click += (s, e) => UseTitleScreen(filePath);
+
             var openFolderItem = new ToolStripMenuItem(Strings.MenuOpenWadFolder);
             openFolderItem.Click += (s, e) => OpenWadFolder(filePath);
 
@@ -63,6 +66,7 @@ namespace Doomer.Forms
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(editItem);
             menu.Items.Add(changeImageItem);
+            menu.Items.Add(titleScreenItem);
             menu.Items.Add(openFolderItem);
             menu.Items.Add(openWikiItem);
             menu.Items.Add(setWikiItem);
@@ -106,20 +110,8 @@ namespace Doomer.Forms
         // takes a file away from where the user keeps it.
         private async void ChangeImage(string filePath)
         {
-            var images = _folders.Images;
-
-            if (string.IsNullOrWhiteSpace(images.Path))
-            {
-                MessageBox.Show(Strings.ImagesDirNotConfigured, Strings.ChangeImageTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            if (!CheckImagesFolder())
                 return;
-            }
-
-            if (!Directory.Exists(images.Path))
-            {
-                MessageBox.Show(string.Format(Strings.ImagesDirNotFoundFixInSettings, images.Path), Strings.ChangeImageTitle,
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
 
             using var dlg = new OpenFileDialog { Title = Strings.SelectImage, Filter = ImageFileService.FileFilter };
 
@@ -132,9 +124,79 @@ namespace Doomer.Forms
                 return;
             }
 
+            await SaveIconAsync(() => ImageFileService.Save(dlg.FileName, BatchFileService.GetImagePath(filePath, _folders.Images)!, move: false));
+        }
+
+        // Makes the WAD's own title screen its icon.
+        private async void UseTitleScreen(string filePath)
+        {
+            if (!CheckImagesFolder())
+                return;
+
+            var ports = _ports;
+            var iwads = AppConfiguration.IWads;
+            Bitmap? title;
+            UseWaitCursor = true;
+
             try
             {
-                ImageFileService.Save(dlg.FileName, BatchFileService.GetImagePath(filePath, images)!, move: false);
+                title = await Task.Run(() => TitleScreenService.Find(BatchFileService.ReadBatch(filePath), ports, iwads));
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(string.Format(Strings.CantReadBatch, ex.Message), Strings.ChangeImageTitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            finally
+            {
+                UseWaitCursor = false;
+            }
+
+            using (title)
+            {
+                if (title is null)
+                {
+                    MessageBox.Show(Strings.NoTitleScreen, Strings.ChangeImageTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    return;
+                }
+
+                var iconPath = BatchFileService.GetImagePath(filePath, _folders.Images)!;
+
+                if (File.Exists(iconPath) && MessageBox.Show(string.Format(Strings.TitleScreenReplaceConfirm, Path.GetFileNameWithoutExtension(filePath)),
+                        Strings.ChangeImageTitle, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    return;
+
+                await SaveIconAsync(() => TitleScreenService.Save(title, iconPath));
+            }
+        }
+
+        // Tells the user when there's nowhere to save an icon.
+        private bool CheckImagesFolder()
+        {
+            var images = _folders.Images;
+
+            if (string.IsNullOrWhiteSpace(images.Path))
+            {
+                MessageBox.Show(Strings.ImagesDirNotConfigured, Strings.ChangeImageTitle, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            if (!Directory.Exists(images.Path))
+            {
+                MessageBox.Show(string.Format(Strings.ImagesDirNotFoundFixInSettings, images.Path), Strings.ChangeImageTitle,
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+
+            return true;
+        }
+
+        private async Task SaveIconAsync(Action save)
+        {
+            try
+            {
+                save();
             }
             catch (Exception ex)
             {

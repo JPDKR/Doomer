@@ -12,6 +12,15 @@ namespace Doomer.Tests
         public void Dispose() => Directory.Delete(_tempDir, recursive: true);
 
         [Theory]
+        [InlineData("sunlust.WAD", true)]
+        [InlineData("mod.pk3", true)]
+        [InlineData("mod.pk7", true)]
+        [InlineData("sunlust.zip", false)]
+        [InlineData("patch.deh", false)]
+        public void IsWad_TakesOnlyWhatABatchCanBeMadeFor(string path, bool expected) =>
+            Assert.Equal(expected, ArchiveService.IsWad(path));
+
+        [Theory]
         [InlineData("C:\\Downloads\\sunlust.zip", true)]
         [InlineData("C:\\Downloads\\D.O.O.M..RAR", true)]
         [InlineData("aaliens.7z", true)]

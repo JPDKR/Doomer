@@ -24,6 +24,7 @@ namespace Doomer.Forms
             addBatchFileToolStripMenuItem = new ToolStripMenuItem();
             libraryToolStripMenuItem = new ToolStripMenuItem();
             refreshListToolStripMenuItem = new ToolStripMenuItem();
+            playRandomToolStripMenuItem = new ToolStripMenuItem();
             libraryToolStripSeparator = new ToolStripSeparator();
             sortToolStripMenuItem = new ToolStripMenuItem();
             sortByNameToolStripMenuItem = new ToolStripMenuItem();
@@ -85,12 +86,20 @@ namespace Doomer.Forms
             //
             // libraryToolStripMenuItem
             //
-            libraryToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { refreshListToolStripMenuItem, libraryToolStripSeparator, markAllFavoritesToolStripMenuItem, markAllCompletedToolStripMenuItem });
+            libraryToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { playRandomToolStripMenuItem, refreshListToolStripMenuItem, libraryToolStripSeparator, markAllFavoritesToolStripMenuItem, markAllCompletedToolStripMenuItem });
             libraryToolStripMenuItem.Name = "libraryToolStripMenuItem";
             libraryToolStripMenuItem.Size = new Size(55, 23);
             libraryToolStripMenuItem.Text = "Library";
             libraryToolStripMenuItem.DropDownOpening += LibraryToolStripMenuItem_DropDownOpening;
             //
+            // playRandomToolStripMenuItem
+            // 
+            playRandomToolStripMenuItem.Name = "playRandomToolStripMenuItem";
+            playRandomToolStripMenuItem.ShortcutKeyDisplayString = "Ctrl+R";
+            playRandomToolStripMenuItem.Size = new Size(180, 24);
+            playRandomToolStripMenuItem.Text = "Play a random one...";
+            playRandomToolStripMenuItem.Click += PlayRandomToolStripMenuItem_Click;
+            // 
             // refreshListToolStripMenuItem
             //
             refreshListToolStripMenuItem.Name = "refreshListToolStripMenuItem";
@@ -325,6 +334,7 @@ namespace Doomer.Forms
         private ToolStripMenuItem addBatchFileToolStripMenuItem;
         private ToolStripMenuItem libraryToolStripMenuItem;
         private ToolStripMenuItem refreshListToolStripMenuItem;
+        private ToolStripMenuItem playRandomToolStripMenuItem;
         private ToolStripSeparator libraryToolStripSeparator;
         private ToolStripMenuItem sortToolStripMenuItem;
         private ToolStripMenuItem sortByNameToolStripMenuItem;

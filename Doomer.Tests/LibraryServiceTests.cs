@@ -213,6 +213,17 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public void Window_IsKeptAcrossRestarts()
+        {
+            Assert.Null(new LibraryService(FilePath).Window);
+
+            var window = new WindowPlacement(-1500, 40, 1000, 700, Maximized: true);
+            new LibraryService(FilePath).SetWindow(window);
+
+            Assert.Equal(window, new LibraryService(FilePath).Window);
+        }
+
+        [Fact]
         public void Rename_WithoutHistoryWritesNothing()
         {
             new LibraryService(FilePath).Rename("Sigil", "Sigil II");

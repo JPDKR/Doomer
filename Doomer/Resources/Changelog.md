@@ -2,6 +2,12 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.23.0 - 2026-12-30
+- Doomer opens with the size and position its window had when it was closed.
+- Library > Play a random one (Ctrl+R) picks one of the WADs listed, following the search and the filters.
+- A .wad, .pk3 or .pk7 can be dropped on the window to add a batch for it, like archives already could.
+- Closing the batch form without saving asks first if anything was changed.
+
 ## 1.22.2 - 2026-12-30
 - A batch no longer takes the favorite and history that one deleted outside Doomer left under its name.
 - Batches run in their own folder, like when they're double-clicked, so hand-written ones with relative paths work.

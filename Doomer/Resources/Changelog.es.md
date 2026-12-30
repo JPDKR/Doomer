@@ -2,6 +2,12 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.23.0 - 2026-12-30
+- Doomer se abre con el tamaño y la posición que tenía la ventana al cerrarla.
+- Biblioteca > Jugar uno al azar (Ctrl+R) elige uno de los WADs de la lista, según la búsqueda y los filtros.
+- Se puede arrastrar un .wad, .pk3 o .pk7 a la ventana para agregar su batch, como ya se podía con los archivos comprimidos.
+- Cerrar el formulario de batch sin guardar pregunta antes si cambiaste algo.
+
 ## 1.22.2 - 2026-12-30
 - Un batch ya no toma el favorito y el historial que dejó con su nombre otro eliminado fuera de Doomer.
 - Los batches se ejecutan en su propia carpeta, como al hacerles doble clic, así funcionan los escritos a mano con rutas relativas.

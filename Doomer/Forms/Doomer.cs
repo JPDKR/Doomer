@@ -30,8 +30,8 @@ namespace Doomer.Forms
             lblVersion.MouseLeave += lblVersion_MouseLeave;
             LoadConfiguration();
             ApplyDarkTheme();
-            EnableArchiveDrop(this);
-            EnableArchiveDrop(flowLayoutPanel1);
+            EnableFileDrop(this);
+            EnableFileDrop(flowLayoutPanel1);
         }
 
         private void LoadConfiguration()
@@ -84,6 +84,7 @@ namespace Doomer.Forms
             addBatchFileToolStripMenuItem.ToolTipText = $"{Strings.MenuAddBatch} (Ctrl+N)";
             libraryToolStripMenuItem.Text = Strings.MenuLibrary;
             refreshListToolStripMenuItem.Text = Strings.MenuRefresh;
+            playRandomToolStripMenuItem.Text = Strings.MenuPlayRandom;
             settingsToolStripMenuItem.ToolTipText = $"{Strings.MenuSettings} (Ctrl+,)";
             settingsToolStripMenuItem.AccessibleName = Strings.MenuSettings;
             txtSearch.TextBox.PlaceholderText = Strings.SearchPlaceholder;
@@ -187,33 +188,35 @@ namespace Doomer.Forms
         }
 
         // Dropping a downloaded .zip/.rar/.7z anywhere on the window opens Add Batch File
-        // with it already extracted, like "From archive...". Drag events only reach the control
-        // under the cursor, so the WAD buttons take drops too.
-        private void EnableArchiveDrop(Control control)
+        // with it already extracted, like "From archive...", and a .wad/.pk3/.pk7 opens it with that WAD.
+        // Drag events only reach the control under the cursor, so the WAD buttons take drops too.
+        private void EnableFileDrop(Control control)
         {
             control.AllowDrop = true;
-            control.DragEnter += Archive_DragEnter;
-            control.DragDrop += Archive_DragDrop;
+            control.DragEnter += File_DragEnter;
+            control.DragDrop += File_DragDrop;
         }
 
-        // Only a single archive is taken; anything else isn't something to make one batch from.
-        private static string? DroppedArchive(DragEventArgs e) =>
+        // Only a single file is taken; anything else isn't something to make one batch from.
+        private static string? DroppedFile(DragEventArgs e) =>
             e.Data?.GetData(DataFormats.FileDrop) is string[] { Length: 1 } paths &&
-            ArchiveService.IsArchive(paths[0]) && File.Exists(paths[0])
+            (ArchiveService.IsArchive(paths[0]) || ArchiveService.IsWad(paths[0])) && File.Exists(paths[0])
                 ? paths[0]
                 : null;
 
         // Not while a game loads, when the window can't be used.
-        private void Archive_DragEnter(object? sender, DragEventArgs e) =>
-            e.Effect = !UseWaitCursor && DroppedArchive(e) is not null ? DragDropEffects.Copy : DragDropEffects.None;
+        private void File_DragEnter(object? sender, DragEventArgs e) =>
+            e.Effect = !UseWaitCursor && DroppedFile(e) is not null ? DragDropEffects.Copy : DragDropEffects.None;
 
-        private void Archive_DragDrop(object? sender, DragEventArgs e)
+        private void File_DragDrop(object? sender, DragEventArgs e)
         {
-            if (DroppedArchive(e) is not { } archive)
+            if (DroppedFile(e) is not { } file)
                 return;
 
             // Explorer waits for the drop to return, so the form opens after it instead of during it.
-            BeginInvoke(async () => await AddBatchAsync(BatchCreatorForm.FromArchive(archive, _runningBatches.Contains)));
+            BeginInvoke(async () => await AddBatchAsync(ArchiveService.IsArchive(file)
+                ? BatchCreatorForm.FromArchive(file, _runningBatches.Contains)
+                : BatchCreatorForm.FromWad(file, _runningBatches.Contains)));
         }
 
         private async void RefreshListToolStripMenuItem_Click(object sender, EventArgs e)

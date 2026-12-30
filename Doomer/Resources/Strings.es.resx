@@ -18,6 +18,25 @@
   <data name="MenuLibrary" xml:space="preserve">
     <value>Biblioteca</value>
   </data>
+  <data name="MenuPlayRandom" xml:space="preserve">
+    <value>Jugar uno al azar...</value>
+  </data>
+  <data name="RandomPlayButton" xml:space="preserve">
+    <value>Jugar</value>
+  </data>
+  <data name="RandomAnotherButton" xml:space="preserve">
+    <value>Otro</value>
+  </data>
+  <data name="RandomQuestion" xml:space="preserve">
+    <value>¿Jugar este?</value>
+  </data>
+  <data name="DiscardBatchConfirm" xml:space="preserve">
+    <value>¿Cerrar sin guardar? Se va a perder lo que cambiaste.</value>
+  </data>
+  <data name="DiscardBatchAndFolderConfirm" xml:space="preserve">
+    <value>¿Cerrar sin guardar? Se va a perder lo que cambiaste, y se va a eliminar la carpeta que se extrajo del archivo:
+{0}</value>
+  </data>
   <data name="MenuRefresh" xml:space="preserve">
     <value>Actualizar lista</value>
   </data>
@@ -59,6 +78,7 @@
 Ctrl+N	Agregar un batch
 Ctrl+F	Buscar (Esc la limpia; otro Esc vuelve a los WADs)
 F5	Actualizar la lista
+Ctrl+R	Jugar un WAD al azar
 Ctrl+,	Configuración
 Ctrl+U	Actualizar la app, cuando hay una versión nueva
 F1	Esta lista

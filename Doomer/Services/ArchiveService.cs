@@ -17,6 +17,8 @@ namespace Doomer.Services
         // Files a source port can load directly as the batch's WAD.
         private static readonly string[] WadExtensions = [".wad", ".pk3", ".pk7"];
 
+        public static bool IsWad(string path) => WadExtensions.Contains(Path.GetExtension(path), StringComparer.OrdinalIgnoreCase);
+
         // What the batch loads alongside its WAD: main files first, then DeHackEd (.deh/.bex) patches.
         private static readonly string[] MainExtraExtensions = [".wad", ".pk3", ".pk7"];
         private static readonly string[] SecondaryExtraExtensions = [".deh", ".bex"];
@@ -147,6 +149,6 @@ namespace Doomer.Services
 
         // The extracted files that could be the batch's WAD.
         public static List<string> FindWadCandidates(IEnumerable<string> files) =>
-            files.Where(f => WadExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase)).ToList();
+            files.Where(IsWad).ToList();
     }
 }

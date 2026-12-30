@@ -38,6 +38,9 @@ namespace Doomer.Services
         // Whether the main window lists only the WADs with a Doom Wiki page.
         public bool WikiOnly { get; private set; }
 
+        // Where the main window was when it was last closed; null until then.
+        public WindowPlacement? Window { get; private set; }
+
         // Why the file couldn't be read, so the library started empty instead; null when it was (or there was none).
         public string? LoadError { get; }
 
@@ -73,6 +76,7 @@ namespace Doomer.Services
             FavoritesOnly = data.FavoritesOnly;
             HideCompleted = data.HideCompleted;
             WikiOnly = data.WikiOnly;
+            Window = data.Window;
             _favorites.UnionWith(data.Favorites ?? []);
             _completed.UnionWith(data.Completed ?? []);
 
@@ -128,6 +132,15 @@ namespace Doomer.Services
         public void SetWikiOnly(bool wikiOnly)
         {
             WikiOnly = wikiOnly;
+            Save();
+        }
+
+        public void SetWindow(WindowPlacement window)
+        {
+            if (window == Window)
+                return;
+
+            Window = window;
             Save();
         }
 
@@ -298,6 +311,7 @@ namespace Doomer.Services
                 FavoritesOnly = FavoritesOnly,
                 HideCompleted = HideCompleted,
                 WikiOnly = WikiOnly,
+                Window = Window,
                 Favorites = [.. _favorites.Order(StringComparer.OrdinalIgnoreCase)],
                 Completed = [.. _completed.Order(StringComparer.OrdinalIgnoreCase)],
                 LastPlayed = new(_lastPlayed, StringComparer.OrdinalIgnoreCase),
@@ -314,6 +328,7 @@ namespace Doomer.Services
             public bool FavoritesOnly { get; set; }
             public bool HideCompleted { get; set; }
             public bool WikiOnly { get; set; }
+            public WindowPlacement? Window { get; set; }
             public List<string>? Favorites { get; set; }
             public List<string>? Completed { get; set; }
             public Dictionary<string, DateTime>? LastPlayed { get; set; }

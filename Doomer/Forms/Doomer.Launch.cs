@@ -1,7 +1,6 @@
 using Doomer.Resources;
 using Doomer.Services;
 using Doomer.UI;
-using System.Diagnostics;
 
 namespace Doomer.Forms
 {
@@ -13,7 +12,7 @@ namespace Doomer.Forms
         private readonly HashSet<string> _runningBatches = new(StringComparer.OrdinalIgnoreCase);
 
         // How long each open game has been running, by its WAD's name.
-        private readonly Dictionary<string, Stopwatch> _playing = new(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, PlayTimer> _playing = new(StringComparer.OrdinalIgnoreCase);
 
         // How long a game's button shows it's loading when its window never takes the focus.
         private static readonly TimeSpan LoadingTimeout = TimeSpan.FromSeconds(20);
@@ -202,7 +201,7 @@ namespace Doomer.Forms
             if (_library.SortOrder == WadSortOrder.LastPlayed)
                 ApplyOrder();
 
-            var playing = Stopwatch.StartNew();
+            var playing = new PlayTimer();
             _playing[name] = playing;
             string? errors;
 
@@ -231,7 +230,8 @@ namespace Doomer.Forms
 
             // The console is hidden, so whatever went wrong would otherwise go unseen.
             if (errors is not null && !IsDisposed)
-                MessageBox.Show(this, string.Format(Strings.BatchFailed, Path.GetFileNameWithoutExtension(path), errors),
+                MessageBox.Show(this, string.Format(Strings.BatchFailed, Path.GetFileNameWithoutExtension(path),
+                        BatchLaunchService.ShortenErrors(errors)),
                     Strings.ErrorTitle, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }

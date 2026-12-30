@@ -220,7 +220,8 @@ namespace Doomer.Services
             Save();
         }
 
-        // For a renamed batch, so it's still a favorite (or completed) and keeps its history under the new name.
+        // For a renamed batch, so it's still a favorite (or completed) and keeps its history under the new name. What a
+        // batch deleted outside Doomer left under that name is dropped, since it's another WAD's.
         public void Rename(string oldName, string newName)
         {
             var favorite = _favorites.Remove(oldName);
@@ -229,7 +230,10 @@ namespace Doomer.Services
             var counted = _playCount.Remove(oldName, out var count);
             var timed = _playSeconds.Remove(oldName, out var seconds);
 
-            if (!favorite && !completed && !played && !counted && !timed)
+            // After taking the old name out, so a rename that only changes the case loses nothing.
+            var leftover = Remove(newName);
+
+            if (!favorite && !completed && !played && !counted && !timed && !leftover)
                 return;
 
             if (favorite)
@@ -250,13 +254,17 @@ namespace Doomer.Services
             Save();
         }
 
-        // For a deleted batch, so a new one with the same name doesn't inherit its history.
+        // For a deleted batch or a name a new one takes, so the new one doesn't inherit another's history.
         public void Forget(string name)
         {
-            if (_favorites.Remove(name) | _completed.Remove(name) | _lastPlayed.Remove(name) | _playCount.Remove(name) |
-                _playSeconds.Remove(name))
+            if (Remove(name))
                 Save();
         }
+
+        // Whether there was anything to remove.
+        private bool Remove(string name) =>
+            _favorites.Remove(name) | _completed.Remove(name) | _lastPlayed.Remove(name) | _playCount.Remove(name) |
+            _playSeconds.Remove(name);
 
         // In the chosen order, favorites included. WADs never played come last when sorting by last or time
         // played, and ties fall back to the name.

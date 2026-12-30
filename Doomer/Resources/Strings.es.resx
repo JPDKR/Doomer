@@ -98,6 +98,9 @@ W	Abrir su página de la wiki</value>
   <data name="UpdateIndicatorTooltip" xml:space="preserve">
     <value>Tienes la v{1}. Haz click para actualizar a la v{0}.</value>
   </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>Doomer {0} se va a instalar cuando se cierre el juego o la ventana que está abierta.</value>
+  </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Descargando Doomer {0}...</value>
   </data>

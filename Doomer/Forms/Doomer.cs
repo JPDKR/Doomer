@@ -178,8 +178,8 @@ namespace Doomer.Forms
                 if (form.ShowDialog() != DialogResult.OK)
                     return;
 
-                // A new batch saved over another starts without that one's favorite, completion and history.
-                if (form.Replaced is { } name)
+                // A new batch starts without the favorite, completion and history an earlier one left under its name.
+                if (form.CreatedName is { } name)
                     TrySaveLibrary(() => _library.Forget(name));
             }
 

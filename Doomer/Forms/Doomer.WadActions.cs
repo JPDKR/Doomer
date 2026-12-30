@@ -319,6 +319,8 @@ namespace Doomer.Forms
             try
             {
                 File.Copy(filePath, newPath);
+                // Like any new batch, without what one deleted outside Doomer left under its name.
+                TrySaveLibrary(() => _library.Forget(name));
 
                 // An image left over with the new name would become its icon anyway, so the copy replaces it.
                 if (BatchFileService.GetImagePath(filePath, _folders.Images) is { } imagePath && File.Exists(imagePath))

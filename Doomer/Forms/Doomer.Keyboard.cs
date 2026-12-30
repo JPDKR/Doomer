@@ -85,7 +85,8 @@ namespace Doomer.Forms
                 case Keys.C:
                     ToggleCompleted(wad);
                     return true;
-                case Keys.Oemplus or Keys.Add:
+                // With Shift too, since that's how + is typed on an English keyboard.
+                case Keys.Oemplus or (Keys.Shift | Keys.Oemplus) or Keys.Add:
                     ChangePlayCount(wad, count => Math.Min(count + 1, MaxPlayCount));
                     return true;
                 case Keys.OemMinus or Keys.Subtract:

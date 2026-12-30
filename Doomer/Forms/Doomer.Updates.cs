@@ -12,6 +12,15 @@ namespace Doomer.Forms
         private UpdateInfo? _pendingUpdate;
         private bool _installingUpdate;
 
+        // Whether the user is in the middle of something an update shouldn't interrupt: a game or a dialog.
+        private bool IsBusy => _runningBatches.Count > 0 || !ForegroundWindow.HasNoDialog(this);
+
+        private async Task WaitWhileBusyAsync()
+        {
+            while (!IsDisposed && IsBusy)
+                await Task.Delay(500);
+        }
+
         private async Task CheckForUpdateAsync()
         {
             var update = await UpdateService.CheckForUpdateAsync();
@@ -23,6 +32,13 @@ namespace Doomer.Forms
             ShowPendingUpdate(update);
 
             if (UpdateService.IsSkipped(update, UpdateService.GetSkippedVersion(AppConfiguration.SkippedUpdateFilePath)))
+                return;
+
+            // The answer from GitHub can take a while, and a game or a dialog may have been opened by then.
+            await WaitWhileBusyAsync();
+
+            // Already updating from the status bar.
+            if (IsDisposed || _installingUpdate)
                 return;
 
             var answer = AskToUpdate(update, offerSkip: true);
@@ -110,6 +126,18 @@ namespace Doomer.Forms
                 UseWaitCursor = true;
 
                 var installerPath = await UpdateService.DownloadInstallerAsync(update);
+
+                // Updating closes Doomer, which would lose what's typed in a form or stop counting a game's time.
+                if (IsBusy)
+                {
+                    UseWaitCursor = false;
+                    lblStatus.Text = "  " + string.Format(Strings.UpdateWaiting, update.Version);
+                    await WaitWhileBusyAsync();
+                }
+
+                if (IsDisposed)
+                    return;
+
                 UpdateService.RunInstaller(installerPath);
                 Close();
             }

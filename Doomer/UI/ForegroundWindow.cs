@@ -45,8 +45,15 @@ namespace Doomer.UI
             SetForegroundWindow(GetLastActivePopup(form.Handle));
         }
 
+        // Whether no dialog is open over a window. Windows disables the window under any of them (a form, a message, a
+        // file picker), which Form.Enabled doesn't tell.
+        public static bool HasNoDialog(Form form) => IsWindowEnabled(form.Handle);
+
         private const int ASFW_ANY = -1;
         private const int SW_RESTORE = 9;
+
+        [DllImport("user32.dll")]
+        private static extern bool IsWindowEnabled(IntPtr window);
 
         [DllImport("user32.dll")]
         private static extern bool AllowSetForegroundWindow(int processId);

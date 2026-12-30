@@ -177,6 +177,13 @@ Keep using Doomer? If you choose No, it closes.</value>
   <data name="MenuSortByPlayTime" xml:space="preserve">
     <value>By time played</value>
   </data>
+  <data name="MissingFileNotice" xml:space="preserve">
+    <value>Missing file</value>
+  </data>
+  <data name="MissingFilesTooltip" xml:space="preserve">
+    <value>Not found:
+{0}</value>
+  </data>
   <data name="PlayTimeTooltip" xml:space="preserve">
     <value>Played: {0}</value>
   </data>

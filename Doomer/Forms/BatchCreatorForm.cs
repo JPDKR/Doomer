@@ -62,6 +62,7 @@ namespace Doomer.Forms
             form.txtFileName.Text = ArchiveService.GetFolderName(wadPath);
             form.txtWad.Text = BatchFileService.StripWadExtension(wadPath);
             form.SwitchToGZDoomIfNeeded();
+            form.SuggestIWad();
             return form;
         }
 
@@ -88,6 +89,7 @@ namespace Doomer.Forms
             // comes first in the tab order since it's at the top.
             AcceptButton = btnCreate;
             ActiveControl = txtFileName;
+            txtWad.Leave += (s, e) => SuggestIWad();
 
             if (_editingFilePath is not null)
                 LoadExistingBatch(_editingFilePath);
@@ -311,6 +313,26 @@ namespace Doomer.Forms
         {
             BrowseFile(txtWad, Strings.SelectWad);
             SwitchToGZDoomIfNeeded();
+            SuggestIWad();
+        }
+
+        // The IWAD filled in for the WAD, to tell it from one the user chose.
+        private string? _suggestedIWad;
+
+        // Fills in the IWAD by the WAD's maps, unless the user chose one.
+        private void SuggestIWad()
+        {
+            var current = cmbIWad.Text.Trim();
+
+            if (current.Length > 0 && current != _suggestedIWad)
+                return;
+
+            var wad = txtWad.Text.Trim();
+            var executable = SelectedPort == SourcePort.DSDADoom ? _ports.DSDADoom.Path : _ports.GZDoom.Path;
+            var game = wad.Length > 0 && BatchFileService.ResolveWadPath(wad, executable) is { } path ? IWadDetector.Detect(path) : null;
+
+            _suggestedIWad = game is { } known ? IWadService.For(known, _namedIWads).ToString() : null;
+            cmbIWad.Text = _suggestedIWad ?? string.Empty;
         }
 
         private List<string> ExtraFiles => Items(lstExtraFiles);
@@ -584,6 +606,7 @@ namespace Doomer.Forms
             txtWad.Text = BatchFileService.StripWadExtension(wad);
             SetItems(lstExtraFiles, ArchiveService.FindExtraFiles(files, wad));
             SwitchToGZDoomIfNeeded();
+            SuggestIWad();
 
             // A new batch is named after the folder unless the user already typed a name for it (e.g. the folder
             // "DBP47 Dreamcatcher Apparatus" for the batch "Dreamcatcher Apparatus"). A name filled in by an

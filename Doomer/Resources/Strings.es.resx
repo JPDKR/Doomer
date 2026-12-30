@@ -177,6 +177,13 @@ Abre Configuración para corregir la ruta.</value>
   <data name="MenuSortByPlayTime" xml:space="preserve">
     <value>Por tiempo jugado</value>
   </data>
+  <data name="MissingFileNotice" xml:space="preserve">
+    <value>Falta archivo</value>
+  </data>
+  <data name="MissingFilesTooltip" xml:space="preserve">
+    <value>No se encontró:
+{0}</value>
+  </data>
   <data name="PlayTimeTooltip" xml:space="preserve">
     <value>Jugado: {0}</value>
   </data>

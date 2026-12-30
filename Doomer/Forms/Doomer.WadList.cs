@@ -11,7 +11,10 @@ namespace Doomer.Forms
         // The batches with a Doom Wiki page, whose buttons show the globe that opens it. Kept by path too.
         private readonly HashSet<string> _wikiPages = new(StringComparer.OrdinalIgnoreCase);
 
-        private record WadEntry(string File, string Name, Bitmap? Icon, Color? IconColor, bool HasWikiPage);
+        // The files each batch loads that weren't on disk when the list was loaded, by the batch's name.
+        private readonly Dictionary<string, List<string>> _missingFiles = new(StringComparer.OrdinalIgnoreCase);
+
+        private record WadEntry(string File, string Name, Bitmap? Icon, Color? IconColor, bool HasWikiPage, List<string> MissingFiles);
 
         // Reads the batch files and decodes their icons off the UI thread, then builds the buttons.
         // A newer call cancels an older one still running, so only the latest result is shown.
@@ -26,12 +29,13 @@ namespace Doomer.Forms
 
             var batches = _folders.Batches;
             var images = _folders.Images;
+            var ports = _ports;
             var iconSize = new Size(_iconsSettings.Width, _iconsSettings.Height);
 
             List<WadEntry> entries;
             try
             {
-                entries = await Task.Run(() => ReadWads(batches, images, iconSize, cts.Token), cts.Token);
+                entries = await Task.Run(() => ReadWads(batches, images, ports, iconSize, cts.Token), cts.Token);
             }
             catch (OperationCanceledException)
             {
@@ -60,12 +64,14 @@ namespace Doomer.Forms
             ShowButtons(entries);
         }
 
-        private static List<WadEntry> ReadWads(BatchSettings batches, ImageSettings images, Size iconSize, CancellationToken token)
+        private static List<WadEntry> ReadWads(BatchSettings batches, ImageSettings images, PortsSettings ports,
+            Size iconSize, CancellationToken token)
         {
             if (string.IsNullOrWhiteSpace(batches.Path))
                 return [];
 
             var entries = new List<WadEntry>();
+            var missingFiles = new MissingFilesService(ports);
             var thumbnails = new ThumbnailCache(AppConfiguration.ThumbnailsPath);
             try
             {
@@ -74,7 +80,8 @@ namespace Doomer.Forms
                     token.ThrowIfCancellationRequested();
                     var icon = LoadIcon(BatchFileService.GetImagePath(file, images), iconSize, thumbnails);
                     entries.Add(new WadEntry(file, Path.GetFileNameWithoutExtension(file),
-                        icon, icon is null ? null : DominantColorService.Find(icon), ReadWikiUrl(file) is not null));
+                        icon, icon is null ? null : DominantColorService.Find(icon), ReadWikiUrl(file) is not null,
+                        FindMissingFiles(missingFiles, file)));
                 }
             }
             catch
@@ -86,6 +93,19 @@ namespace Doomer.Forms
 
             thumbnails.RemoveUnused();
             return entries;
+        }
+
+        private static List<string> FindMissingFiles(MissingFilesService service, string file)
+        {
+            try
+            {
+                return service.Find(file, BatchFileService.ReadBatch(file));
+            }
+            // One that can't be read says so when it's opened.
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return [];
+            }
         }
 
         private static Bitmap? LoadIcon(string? iconPath, Size size, ThumbnailCache thumbnails)
@@ -126,6 +146,9 @@ namespace Doomer.Forms
             _wadTooltip.RemoveAll();
             _wikiPages.Clear();
             _wikiPages.UnionWith(entries.Where(e => e.HasWikiPage).Select(e => e.File));
+            _missingFiles.Clear();
+            foreach (var entry in entries.Where(e => e.MissingFiles.Count > 0))
+                _missingFiles[entry.Name] = entry.MissingFiles;
             var order = _library.Sort(entries.Select(e => e.Name));
             flowLayoutPanel1.Controls.AddRange([.. entries.OrderBy(e => order.IndexOf(e.Name)).Select(CreateWadButton)]);
             ApplyFilter();
@@ -179,6 +202,9 @@ namespace Doomer.Forms
                     using var shade = new SolidBrush(Theme.CompletedShade);
                     e.Graphics.FillRectangle(shade, boton.ClientRectangle);
                 }
+
+                if (_missingFiles.ContainsKey(boton.Name))
+                    MissingFileNotice.Draw(e.Graphics, boton.ClientRectangle, Strings.MissingFileNotice, _wadButtonFont);
 
                 if (boton.Focused && _showFocusRing)
                 {

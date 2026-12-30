@@ -24,8 +24,9 @@ namespace Doomer.Forms
         // Set once an edited batch is saved under a new name, so the main window can carry over its favorite and history.
         public (string OldName, string NewName)? Renamed { get; private set; }
 
-        // Set once a new batch is saved over an existing one, so the main window can drop that one's favorite and history.
-        public string? Replaced { get; private set; }
+        // Set once a new batch is saved, so the main window can drop the favorite and history an earlier batch left
+        // under its name: the one it replaced, or one deleted outside Doomer.
+        public string? CreatedName { get; private set; }
 
         // The folder this form extracted an archive into, when it created it. Deleted if the form closes without
         // saving or another archive is imported, so a cancelled import leaves nothing behind.
@@ -809,8 +810,8 @@ namespace Doomer.Forms
 
             appliedMoves.Commit();
 
-            if (replacing)
-                Replaced = Path.GetFileNameWithoutExtension(path);
+            if (_editingFilePath is null)
+                CreatedName = Path.GetFileNameWithoutExtension(path);
 
             if (renaming)
                 Renamed = (Path.GetFileNameWithoutExtension(_editingFilePath!), Path.GetFileNameWithoutExtension(path));

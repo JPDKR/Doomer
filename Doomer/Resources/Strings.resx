@@ -98,6 +98,9 @@ Update now?</value>
   <data name="UpdateIndicatorTooltip" xml:space="preserve">
     <value>You have v{1}. Click to update to v{0}.</value>
   </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>Doomer {0} will be installed once the open game or window is closed.</value>
+  </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Downloading Doomer {0}...</value>
   </data>

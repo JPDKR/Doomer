@@ -29,6 +29,42 @@ namespace Doomer.Tests
         }
 
         [Fact]
+        public async Task RunAsync_RunsInTheBatchsFolder()
+        {
+            var path = WriteBatch("folder.bat", "@echo here> relative.txt");
+
+            Assert.Null(await BatchLaunchService.RunAsync(path));
+            Assert.True(File.Exists(Path.Combine(_folder, "relative.txt")));
+        }
+
+        [Fact]
+        public void CreateStartInfo_LeavesTheFolderAlone_ForANetworkPath() =>
+            Assert.Empty(BatchLaunchService.CreateStartInfo(@"\\server\batchs\Sigil.bat").WorkingDirectory);
+
+        [Fact]
+        public void ShortenErrors_KeepsAShortOneWhole() =>
+            Assert.Equal("one\r\ntwo", BatchLaunchService.ShortenErrors("one\r\ntwo"));
+
+        [Fact]
+        public void ShortenErrors_KeepsTheEndOfALongOne()
+        {
+            var lines = BatchLaunchService.ShortenErrors(string.Join("\r\n", Enumerable.Range(1, 300))).Split('\n');
+
+            Assert.Equal(16, lines.Length);
+            Assert.Equal("...", lines[0]);
+            Assert.Equal("300", lines[^1]);
+        }
+
+        [Fact]
+        public void ShortenErrors_CutsAVeryLongLine()
+        {
+            var text = BatchLaunchService.ShortenErrors(new string('a', 5000) + "end");
+
+            Assert.True(text.Length < 1600);
+            Assert.EndsWith("aend", text);
+        }
+
+        [Fact]
         public async Task RunAsync_ReturnsNull_WhenTheBatchSucceeds()
         {
             var path = WriteBatch("ok & fine.bat", "exit /b 0");

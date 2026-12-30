@@ -2,6 +2,14 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.22.2 - 2026-12-30
+- A batch no longer takes the favorite and history that one deleted outside Doomer left under its name.
+- Batches run in their own folder, like when they're double-clicked, so hand-written ones with relative paths work.
+- When a game fails with a long list of errors, only the last ones are shown, so the message fits on the screen.
+- An update waits until the open game or window is closed, instead of closing Doomer over it.
+- The + key adds a play on English keyboards too.
+- The time played no longer includes the time the computer was asleep.
+
 ## 1.22.1 - 2026-12-29
 - The installer is also in Spanish.
 

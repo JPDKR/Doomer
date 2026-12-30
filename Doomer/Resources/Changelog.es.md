@@ -2,6 +2,14 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.22.2 - 2026-12-30
+- Un batch ya no toma el favorito y el historial que dejó con su nombre otro eliminado fuera de Doomer.
+- Los batches se ejecutan en su propia carpeta, como al hacerles doble clic, así funcionan los escritos a mano con rutas relativas.
+- Cuando un juego falla con una lista larga de errores, se muestran solo los últimos, para que el mensaje entre en la pantalla.
+- Una actualización espera a que se cierre el juego o la ventana que está abierta, en lugar de cerrar Doomer.
+- La tecla + también suma una partida en los teclados en inglés.
+- El tiempo jugado ya no incluye el tiempo que la computadora estuvo suspendida.
+
 ## 1.22.1 - 2026-12-29
 - El instalador también está en español.
 

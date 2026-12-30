@@ -188,6 +188,30 @@ namespace Doomer.Tests
             Assert.Contains("\"Sigil\"", File.ReadAllText(FilePath));
         }
 
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public void Rename_DropsWhatAnotherWadLeftUnderTheNewName(bool renamedHasHistory)
+        {
+            var library = new LibraryService(FilePath);
+            library.SetFavorite("Sunlust", true);
+            library.SetCompleted("Sunlust", true);
+            library.MarkPlayed("Sunlust", new DateTime(2026, 10, 20));
+            library.AddPlayTime("Sunlust", TimeSpan.FromHours(1));
+
+            if (renamedHasHistory)
+                library.SetPlayCount("Sigil", 3);
+
+            library.Rename("Sigil", "sunlust");
+
+            var reloaded = new LibraryService(FilePath);
+            Assert.False(reloaded.IsFavorite("Sunlust"));
+            Assert.False(reloaded.IsCompleted("Sunlust"));
+            Assert.Null(reloaded.GetLastPlayed("Sunlust"));
+            Assert.Equal(TimeSpan.Zero, reloaded.GetPlayTime("Sunlust"));
+            Assert.Equal(renamedHasHistory ? 3 : 0, reloaded.GetPlayCount("Sunlust"));
+        }
+
         [Fact]
         public void Rename_WithoutHistoryWritesNothing()
         {

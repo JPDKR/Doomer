@@ -18,6 +18,25 @@
   <data name="MenuLibrary" xml:space="preserve">
     <value>Library</value>
   </data>
+  <data name="MenuPlayRandom" xml:space="preserve">
+    <value>Play a random one...</value>
+  </data>
+  <data name="RandomPlayButton" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="RandomAnotherButton" xml:space="preserve">
+    <value>Another one</value>
+  </data>
+  <data name="RandomQuestion" xml:space="preserve">
+    <value>Play this one?</value>
+  </data>
+  <data name="DiscardBatchConfirm" xml:space="preserve">
+    <value>Close without saving? What you changed will be lost.</value>
+  </data>
+  <data name="DiscardBatchAndFolderConfirm" xml:space="preserve">
+    <value>Close without saving? What you changed will be lost, and the folder extracted from the archive will be deleted:
+{0}</value>
+  </data>
   <data name="MenuRefresh" xml:space="preserve">
     <value>Refresh List</value>
   </data>
@@ -59,6 +78,7 @@
 Ctrl+N	Add a batch
 Ctrl+F	Search (Esc clears it; Esc again goes back to the WADs)
 F5	Refresh the list
+Ctrl+R	Play a random WAD
 Ctrl+,	Settings
 Ctrl+U	Update, when a new version is available
 F1	This list

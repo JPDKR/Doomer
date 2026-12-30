@@ -55,6 +55,16 @@ namespace Doomer.Forms
         public static BatchCreatorForm FromArchive(string archivePath, Func<string, bool> isRunning) =>
             new(null, isRunning) { _archiveToImport = archivePath };
 
+        // A new batch for a WAD, as if it had been picked with Browse.
+        public static BatchCreatorForm FromWad(string wadPath, Func<string, bool> isRunning)
+        {
+            var form = new BatchCreatorForm(null, isRunning);
+            form.txtFileName.Text = ArchiveService.GetFolderName(wadPath);
+            form.txtWad.Text = BatchFileService.StripWadExtension(wadPath);
+            form.SwitchToGZDoomIfNeeded();
+            return form;
+        }
+
         // Whether a batch's game is open, so a new one isn't saved over it.
         private readonly Func<string, bool>? _isRunning;
 
@@ -81,6 +91,29 @@ namespace Doomer.Forms
 
             if (_editingFilePath is not null)
                 LoadExistingBatch(_editingFilePath);
+        }
+
+        // What the form held when it opened, to tell whether closing it would lose anything.
+        private string? _initialContent;
+
+        private string Content => string.Join('\n', [txtFileName.Text, cmbSourcePort.Text, cmbIWad.Text, txtWad.Text,
+            .. ExtraFiles, "", .. Plugins, "", txtArguments.Text, txtImage.Text, txtWikiUrl.Text]);
+
+        // Asks before closing without saving what was filled in. Not when Windows or the app is closing.
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (DialogResult != DialogResult.OK && e.CloseReason is CloseReason.UserClosing or CloseReason.None &&
+                _initialContent is not null && Content != _initialContent)
+            {
+                var question = _extractedFolder is null
+                    ? Strings.DiscardBatchConfirm
+                    : string.Format(Strings.DiscardBatchAndFolderConfirm, _extractedFolder);
+
+                e.Cancel = MessageBox.Show(this, question, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                    MessageBoxDefaultButton.Button2) != DialogResult.Yes;
+            }
+
+            base.OnFormClosing(e);
         }
 
         // There's no Cancel button, so Escape closes the form like its X does. An open dropdown takes the Escape
@@ -111,6 +144,7 @@ namespace Doomer.Forms
 
             UpdateListsLayout();
             ListIWads();
+            _initialContent = Content;
         }
 
         // Lists the four games' IWADs by name. Any other IWAD can still be typed or picked with Browse.

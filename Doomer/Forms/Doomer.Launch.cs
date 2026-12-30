@@ -158,6 +158,7 @@ namespace Doomer.Forms
                 AddPlayTime(name, playing.Elapsed);
 
             _playing.Clear();
+            SaveWindowPlacement();
             base.OnFormClosed(e);
         }
 

@@ -206,7 +206,7 @@ namespace Doomer.Forms
                 else if (!star.WentDownOnIcon && !check.WentDownOnIcon && !wiki.WentDownOnIcon && !playCount.WentDownOnIcon)
                     Boton_Click(s!, e);
             };
-            EnableArchiveDrop(boton);
+            EnableFileDrop(boton);
             return boton;
         }
     }

@@ -86,6 +86,7 @@ namespace Doomer.Forms
             var names = AllWadNames();
             var any = names.Count > 0;
 
+            playRandomToolStripMenuItem.Enabled = PlayableWads().Count > 0;
             markAllFavoritesToolStripMenuItem.Enabled = any;
             markAllFavoritesToolStripMenuItem.Text = any && names.All(_library.IsFavorite)
                 ? Strings.MenuUnmarkAllFavorites : Strings.MenuMarkAllFavorites;

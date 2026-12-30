@@ -44,6 +44,9 @@ namespace Doomer.Forms
                 case Keys.F5:
                     RefreshListToolStripMenuItem_Click(this, EventArgs.Empty);
                     return true;
+                case Keys.Control | Keys.R:
+                    PlayRandom();
+                    return true;
                 case Keys.Control | Keys.Oemcomma:
                     SettingsToolStripMenuItem_Click(this, EventArgs.Empty);
                     return true;

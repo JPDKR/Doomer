@@ -1,6 +1,5 @@
 using SharpCompress.Archives;
 using SharpCompress.Common;
-using System.Text;
 using System.Text.RegularExpressions;
 
 namespace Doomer.Services
@@ -20,13 +19,8 @@ namespace Doomer.Services
         {
             try
             {
-                using var file = File.OpenRead(path);
-                Span<byte> magic = stackalloc byte[4];
-
-                if (file.ReadAtLeast(magic, magic.Length, throwOnEndOfStream: false) < magic.Length)
-                    return null;
-
-                var names = magic.SequenceEqual("PWAD"u8) || magic.SequenceEqual("IWAD"u8) ? ReadLumpNames(file) : ReadMapFileNames(path);
+                using var wad = WadFile.TryOpen(path);
+                List<string> names = wad is null ? ReadMapFileNames(path) : [.. wad.LumpNames];
                 var doom = names.Any(n => DoomMap().IsMatch(n));
                 var doom2 = names.Any(n => Doom2Map().IsMatch(n));
 
@@ -39,24 +33,6 @@ namespace Doomer.Services
             {
                 return null;
             }
-        }
-
-        // A WAD's header says how many lumps it has and where their directory is: 16 bytes each, the last 8 its name.
-        private static List<string> ReadLumpNames(FileStream file)
-        {
-            const int EntrySize = 16;
-
-            using var reader = new BinaryReader(file);
-            var count = reader.ReadInt32();
-            var offset = reader.ReadInt32();
-
-            if (count < 0 || offset < 0 || offset + (long)count * EntrySize > file.Length)
-                throw new InvalidDataException();
-
-            file.Position = offset;
-            var directory = reader.ReadBytes(count * EntrySize);
-
-            return [.. Enumerable.Range(0, count).Select(i => Encoding.ASCII.GetString(directory, i * EntrySize + 8, 8).TrimEnd('\0'))];
         }
 
         // A .pk3 or .pk7 is an archive with a file per map in its "maps" folder.

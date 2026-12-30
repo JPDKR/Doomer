@@ -2,6 +2,10 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.26.0 - 2026-12-30
+- Un batch nuevo sin imagen usa como ícono la pantalla de título de su WAD, si tiene una.
+- Click derecho en un WAD > Usar pantalla de título como imagen hace lo mismo con los que ya tienes.
+
 ## 1.25.0 - 2026-12-30
 - El aviso de actualización muestra las novedades desde la versión que tienes.
 - La barra de estado muestra cuánto se descargó de una actualización.

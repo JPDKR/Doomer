@@ -6,6 +6,18 @@ namespace Doomer.Tests
 {
     public class ChangelogServiceTests
     {
+        private const string Sample = "## 1.2.0 - 2026-03-01\n- a\n- b\n## 1.1.0 - 2026-02-01\n- c\n- d\n## 1.0.0 - 2026-01-01\n- e\n";
+
+        [Theory]
+        [InlineData("1.0.0", 10, "v1.2.0|• a|• b|v1.1.0|• c|• d")]
+        [InlineData("1.1.0", 10, "v1.2.0|• a|• b")]
+        [InlineData("1.0.0", 3, "v1.2.0|• a|• b|v1.1.0|• c|1 more")]
+        [InlineData("1.0.0", 2, "v1.2.0|• a|• b|2 more")]
+        [InlineData("1.2.0", 10, "")]
+        public void Describe_ListsTheChangesAfterAVersion(string after, int max, string expected) =>
+            Assert.Equal(expected.Replace('|', '\n'),
+                ChangelogService.Describe(ChangelogService.Parse(Sample), Version.Parse(after), max, "{0} more"));
+
         [Fact]
         public void Parse_ReadsEachVersionWithItsChanges()
         {

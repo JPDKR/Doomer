@@ -23,6 +23,33 @@ namespace Doomer.Services
             return Parse(reader.ReadToEnd());
         }
 
+        // The changes in the versions after one, newest first, as a list under each version's number. Past maxChanges, moreText
+        // says how many were left out. Empty when there are none.
+        public static string Describe(IEnumerable<ChangelogEntry> entries, Version after, int maxChanges, string moreText)
+        {
+            var lines = new List<string>();
+            var shown = 0;
+            var left = 0;
+
+            foreach (var entry in entries.Where(e => e.Version > after && e.Changes.Count > 0))
+            {
+                var changes = entry.Changes.Take(maxChanges - shown).ToList();
+                shown += changes.Count;
+                left += entry.Changes.Count - changes.Count;
+
+                if (changes.Count == 0)
+                    continue;
+
+                lines.Add($"v{entry.Version}");
+                lines.AddRange(changes.Select(c => $"• {c}"));
+            }
+
+            if (left > 0)
+                lines.Add(string.Format(moreText, left));
+
+            return string.Join('\n', lines);
+        }
+
         // Each version is a "## 1.2.3 - 2026-01-31" heading followed by its "- change" lines. Anything else is skipped.
         public static IReadOnlyList<ChangelogEntry> Parse(string text)
         {

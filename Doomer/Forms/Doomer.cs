@@ -106,6 +106,7 @@ namespace Doomer.Forms
             helpToolStripMenuItem.Text = Strings.MenuHelp;
             shortcutsToolStripMenuItem.Text = Strings.ShortcutsTitle;
             aboutToolStripMenuItem.Text = Strings.AboutTitle;
+            checkForUpdatesToolStripMenuItem.Text = Strings.MenuCheckForUpdates;
 
             if (_pendingUpdate is not null)
                 ShowPendingUpdate(_pendingUpdate);

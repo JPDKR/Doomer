@@ -2,6 +2,7 @@ using Doomer.Options;
 using Doomer.Resources;
 using Doomer.Services;
 using Doomer.UI;
+using System.Globalization;
 
 namespace Doomer.Forms
 {
@@ -11,6 +12,12 @@ namespace Doomer.Forms
         // A newer version the user didn't install when asked; the status bar's version offers it until then.
         private UpdateInfo? _pendingUpdate;
         private bool _installingUpdate;
+        private bool _checkingForUpdate;
+
+        // Whether the user was already asked about an update, so the check on startup doesn't ask again.
+        private bool _askedToUpdate;
+
+        private static CultureInfo Culture => Strings.Culture ?? CultureInfo.CurrentUICulture;
 
         // Whether the user is in the middle of something an update shouldn't interrupt: a game or a dialog.
         private bool IsBusy => _runningBatches.Count > 0 || !ForegroundWindow.HasNoDialog(this);
@@ -23,8 +30,7 @@ namespace Doomer.Forms
 
         private async Task CheckForUpdateAsync()
         {
-            var update = await UpdateService.CheckForUpdateAsync();
-            if (update is null)
+            if ((await UpdateService.CheckForUpdateAsync(Culture)).Update is not { } update)
                 return;
 
             // Whatever the answer, the version in the status bar offers the update until it's installed.
@@ -37,8 +43,8 @@ namespace Doomer.Forms
             // The answer from GitHub can take a while, and a game or a dialog may have been opened by then.
             await WaitWhileBusyAsync();
 
-            // Already updating from the status bar.
-            if (IsDisposed || _installingUpdate)
+            // Already answered, from the status bar or the Help menu.
+            if (IsDisposed || _installingUpdate || _askedToUpdate)
                 return;
 
             var answer = AskToUpdate(update, offerSkip: true);
@@ -59,11 +65,55 @@ namespace Doomer.Forms
                 await InstallUpdateAsync(update);
         }
 
+        // Help > Check for updates. Unlike the check on startup, it says so when there's nothing new or GitHub can't be reached.
+        private async void CheckForUpdatesToolStripMenuItem_Click(object? sender, EventArgs e)
+        {
+            if (_checkingForUpdate || _installingUpdate)
+                return;
+
+            _checkingForUpdate = true;
+            lblStatus.Text = "  " + Strings.UpdateChecking;
+
+            try
+            {
+                var check = await UpdateService.CheckForUpdateAsync(Culture);
+
+                // Something may have been opened meanwhile.
+                await WaitWhileBusyAsync();
+
+                if (IsDisposed || _installingUpdate)
+                    return;
+
+                ApplyFilter();
+
+                if (check.Update is { } update)
+                {
+                    ShowPendingUpdate(update);
+
+                    if (AskToUpdate(update, offerSkip: false) == UpdateAnswer.Update)
+                        await InstallUpdateAsync(update);
+                }
+                else
+                {
+                    MessageBox.Show(this, check.Reached ? string.Format(Strings.UpdateNone, UpdateService.CurrentVersion) : Strings.UpdateCheckFailed,
+                        Strings.UpdateCheckTitle, MessageBoxButtons.OK, check.Reached ? MessageBoxIcon.Information : MessageBoxIcon.Warning);
+                }
+            }
+            finally
+            {
+                _checkingForUpdate = false;
+            }
+        }
+
+        // Past this many, the dialog wouldn't fit on a small screen.
+        private const int MaxChangesShown = 10;
+
         private enum UpdateAnswer { Update, Later, Skip }
 
         private UpdateAnswer AskToUpdate(UpdateInfo update, bool offerSkip)
         {
             // MessageBox can't name its buttons, so this uses Windows' task dialog for the third choice.
+            _askedToUpdate = true;
             var updateButton = new TaskDialogButton(Strings.UpdateNowButton);
             var skipButton = new TaskDialogButton(Strings.UpdateSkipButton);
             var page = new TaskDialogPage
@@ -77,6 +127,16 @@ namespace Doomer.Forms
 
             if (offerSkip)
                 page.Buttons.Add(skipButton);
+
+            var changes = ChangelogService.Describe(update.Changelog, UpdateService.CurrentVersion, MaxChangesShown, Strings.UpdateMoreChanges);
+
+            if (changes.Length > 0)
+                page.Expander = new TaskDialogExpander(changes)
+                {
+                    Expanded = true,
+                    CollapsedButtonText = Strings.UpdateShowChanges,
+                    ExpandedButtonText = Strings.UpdateHideChanges
+                };
 
             var answer = TaskDialog.ShowDialog(this, page);
             return answer == updateButton ? UpdateAnswer.Update
@@ -120,12 +180,20 @@ namespace Doomer.Forms
 
             _installingUpdate = true;
             var previousStatus = lblStatus.Text;
+            var downloading = true;
             try
             {
                 lblStatus.Text = "  " + string.Format(Strings.UpdateDownloading, update.Version);
                 UseWaitCursor = true;
 
-                var installerPath = await UpdateService.DownloadInstallerAsync(update);
+                var progress = new Progress<int>(percentage =>
+                {
+                    // The last ones arrive once the download is over, when the status says something else.
+                    if (downloading)
+                        lblStatus.Text = "  " + string.Format(Strings.UpdateDownloading, update.Version) + $" {percentage}%";
+                });
+                var installerPath = await UpdateService.DownloadInstallerAsync(update, progress);
+                downloading = false;
 
                 // Updating closes Doomer, which would lose what's typed in a form or stop counting a game's time.
                 if (IsBusy)
@@ -143,6 +211,7 @@ namespace Doomer.Forms
             }
             catch (Exception ex)
             {
+                downloading = false;
                 UseWaitCursor = false;
                 lblStatus.Text = previousStatus;
                 MessageBox.Show(string.Format(Strings.UpdateFailedMessage, ex.Message), Strings.UpdateFailedTitle,

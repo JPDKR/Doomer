@@ -1,5 +1,6 @@
 using Doomer.Resources;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Security.Cryptography;
@@ -8,11 +9,19 @@ using System.Text.Json;
 namespace Doomer.Services
 {
     // Sha256 is the installer's hash as GitHub publishes it (lowercase hex), or null when the release has none.
-    public record UpdateInfo(Version Version, string InstallerUrl, string InstallerName, string? Sha256);
+    // Tag is the release's tag as written, and Changelog the versions it lists, or empty when it couldn't be read.
+    public record UpdateInfo(Version Version, string InstallerUrl, string InstallerName, string? Sha256, string? Tag = null)
+    {
+        public IReadOnlyList<ChangelogEntry> Changelog { get; init; } = [];
+    }
+
+    // Reached is whether GitHub answered; Update is null when there's nothing newer (or it didn't answer).
+    public record UpdateCheck(bool Reached, UpdateInfo? Update);
 
     public static class UpdateService
     {
         private const string LatestReleaseUrl = "https://api.github.com/repos/JPDKR/Doomer/releases/latest";
+        private const string ChangelogUrl = "https://raw.githubusercontent.com/JPDKR/Doomer/{0}/Doomer/Resources/{1}";
         private const string InstallerPrefix = "DoomerSetup-";
 
         private static readonly HttpClient Http = CreateClient();
@@ -20,9 +29,8 @@ namespace Doomer.Services
         public static Version CurrentVersion =>
             Normalize(Assembly.GetExecutingAssembly().GetName().Version ?? new Version(0, 0, 0));
 
-        // Returns null when there's no newer release, or when GitHub can't be reached —
-        // an update check should never get in the way of launching the app.
-        public static async Task<UpdateInfo?> CheckForUpdateAsync()
+        // Never throws: an update check should never get in the way of launching the app.
+        public static async Task<UpdateCheck> CheckForUpdateAsync(CultureInfo culture)
         {
             try
             {
@@ -30,15 +38,42 @@ namespace Doomer.Services
                 await using var stream = await Http.GetStreamAsync(LatestReleaseUrl, cts.Token);
                 using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: cts.Token);
 
-                return ParseRelease(doc.RootElement, CurrentVersion);
+                var update = ParseRelease(doc.RootElement, CurrentVersion);
+
+                return new UpdateCheck(true, update is null ? null : update with { Changelog = await ReadChangelogAsync(update, culture) });
             }
             // A connection dropped mid-answer surfaces as an IOException, and an answer in an unexpected shape as
             // InvalidOperationException or KeyNotFoundException.
             catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or JsonException or
                 IOException or InvalidOperationException or KeyNotFoundException)
             {
-                return null;
+                return new UpdateCheck(false, null);
             }
+        }
+
+        // The changelog as it is in the release, since the installed one doesn't have its changes. In English when there's
+        // no translation, and empty when it can't be read: the update is offered just the same.
+        private static async Task<IReadOnlyList<ChangelogEntry>> ReadChangelogAsync(UpdateInfo update, CultureInfo culture)
+        {
+            if (update.Tag is null)
+                return [];
+
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+
+            foreach (var file in new[] { $"Changelog.{culture.TwoLetterISOLanguageName}.md", "Changelog.md" })
+            {
+                try
+                {
+                    var url = string.Format(ChangelogUrl, Uri.EscapeDataString(update.Tag), file);
+                    return ChangelogService.Parse(await Http.GetStringAsync(url, cts.Token));
+                }
+                catch (Exception ex) when (ex is HttpRequestException or OperationCanceledException or IOException or
+                    InvalidOperationException or FormatException)
+                {
+                }
+            }
+
+            return [];
         }
 
         public static UpdateInfo? ParseRelease(JsonElement release, Version currentVersion)
@@ -56,7 +91,8 @@ namespace Doomer.Services
                     name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
                 {
                     var digest = asset.TryGetProperty("digest", out var d) && d.ValueKind == JsonValueKind.String ? d.GetString() : null;
-                    return new UpdateInfo(latest, asset.GetProperty("browser_download_url").GetString()!, name, ParseSha256Digest(digest));
+                    return new UpdateInfo(latest, asset.GetProperty("browser_download_url").GetString()!, name,
+                        ParseSha256Digest(digest), tag.GetString());
                 }
             }
 
@@ -99,7 +135,8 @@ namespace Doomer.Services
         // corrupted or tampered download, not a bad release uploaded to the repository itself.
         private static readonly TimeSpan InstallerStallTimeout = TimeSpan.FromMinutes(1);
 
-        public static async Task<string> DownloadInstallerAsync(UpdateInfo update)
+        // progress gets the percentage downloaded each time it changes, if the server says how big the file is.
+        public static async Task<string> DownloadInstallerAsync(UpdateInfo update, IProgress<int>? progress = null)
         {
             if (update.Sha256 is null)
                 throw new InvalidDataException(Strings.UpdateChecksumMissing);
@@ -112,15 +149,24 @@ namespace Doomer.Services
             {
                 // A whole minute without a byte means the connection stalled, rather than waiting on it forever.
                 using var stall = new CancellationTokenSource(InstallerStallTimeout);
-                await using var source = await Http.GetStreamAsync(update.InstallerUrl, stall.Token);
+                using var response = await Http.GetAsync(update.InstallerUrl, HttpCompletionOption.ResponseHeadersRead, stall.Token);
+                response.EnsureSuccessStatusCode();
+                var length = response.Content.Headers.ContentLength;
+                await using var source = await response.Content.ReadAsStreamAsync(stall.Token);
                 await using var target = File.Create(path);
                 var buffer = new byte[81920];
+                long total = 0;
+                var percentage = -1;
                 int read;
 
                 while ((read = await source.ReadAsync(buffer, stall.Token)) > 0)
                 {
                     await target.WriteAsync(buffer.AsMemory(0, read), stall.Token);
                     stall.CancelAfter(InstallerStallTimeout);
+                    total += read;
+
+                    if (length > 0 && (int)Math.Min(total * 100 / length.Value, 100) is var current && current != percentage)
+                        progress?.Report(percentage = current);
                 }
             }
             catch

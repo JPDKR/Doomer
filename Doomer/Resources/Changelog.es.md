@@ -2,6 +2,11 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.25.0 - 2026-12-30
+- El aviso de actualización muestra las novedades desde la versión que tienes.
+- La barra de estado muestra cuánto se descargó de una actualización.
+- Ayuda > Buscar actualizaciones busca una versión nueva sin tener que reiniciar Doomer.
+
 ## 1.24.0 - 2026-12-30
 - Al agregar un batch se completa el IWAD según los mapas del WAD: DOOM o Doom II. Se puede cambiar, y si ya elegiste uno no se toca.
 - Un WAD cuyo batch usa un archivo que ya no está en el disco (incluido el source port) lo avisa en su botón, y muestra cuál es al pasar el mouse por encima.

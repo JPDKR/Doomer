@@ -38,6 +38,7 @@ namespace Doomer.Forms
             markAllCompletedToolStripMenuItem = new ToolStripMenuItem();
             helpToolStripMenuItem = new ToolStripMenuItem();
             shortcutsToolStripMenuItem = new ToolStripMenuItem();
+            checkForUpdatesToolStripMenuItem = new ToolStripMenuItem();
             aboutToolStripMenuItem = new ToolStripMenuItem();
             settingsToolStripMenuItem = new ToolStripMenuItem();
             txtSearch = new ToolStripTextBox();
@@ -185,7 +186,7 @@ namespace Doomer.Forms
             // 
             // helpToolStripMenuItem
             //
-            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { shortcutsToolStripMenuItem, aboutToolStripMenuItem });
+            helpToolStripMenuItem.DropDownItems.AddRange(new ToolStripItem[] { shortcutsToolStripMenuItem, checkForUpdatesToolStripMenuItem, aboutToolStripMenuItem });
             helpToolStripMenuItem.Name = "helpToolStripMenuItem";
             helpToolStripMenuItem.Size = new Size(44, 23);
             helpToolStripMenuItem.Text = "Help";
@@ -198,6 +199,13 @@ namespace Doomer.Forms
             shortcutsToolStripMenuItem.Text = "Keyboard shortcuts";
             shortcutsToolStripMenuItem.Click += ShortcutsToolStripMenuItem_Click;
             //
+            // checkForUpdatesToolStripMenuItem
+            // 
+            checkForUpdatesToolStripMenuItem.Name = "checkForUpdatesToolStripMenuItem";
+            checkForUpdatesToolStripMenuItem.Size = new Size(180, 24);
+            checkForUpdatesToolStripMenuItem.Text = "Check for updates";
+            checkForUpdatesToolStripMenuItem.Click += CheckForUpdatesToolStripMenuItem_Click;
+            // 
             // aboutToolStripMenuItem
             //
             aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
@@ -348,6 +356,7 @@ namespace Doomer.Forms
         private ToolStripMenuItem markAllCompletedToolStripMenuItem;
         private ToolStripMenuItem helpToolStripMenuItem;
         private ToolStripMenuItem shortcutsToolStripMenuItem;
+        private ToolStripMenuItem checkForUpdatesToolStripMenuItem;
         private ToolStripMenuItem aboutToolStripMenuItem;
         private ToolStripMenuItem settingsToolStripMenuItem;
         private ToolStripTextBox txtSearch;

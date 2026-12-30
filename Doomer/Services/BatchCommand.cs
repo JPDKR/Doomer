@@ -90,13 +90,19 @@ namespace Doomer.Services
             for (; i < tokens.Count && !tokens[i].IsOption; i++)
                 files.Add(tokens[i].Value);
 
+            // DSDA Doom also takes them as <iwad> <wad> [<file>...]. So could a source port with an unknown name, but then
+            // only a full path to it and to a WAD tell it from any other program. A -file after them stays in the
+            // arguments, which is where the user typed it.
+            var positional = files.Count > 1 && !tokens.Skip(i).Any(t => IsWord(t, "-iwad")) && (IsDSDADoom(tokens[exe].Value) ||
+                (!IsSourcePort(tokens[exe]) && Path.IsPathRooted(tokens[exe].Value) && HasExtension(files[0], ".wad", ".iwad")));
+
             for (; i < tokens.Count; i++)
             {
                 if (iwad is null && IsWord(tokens[i], "-iwad") && i + 1 < tokens.Count)
                 {
                     iwad = tokens[++i].Value;
                 }
-                else if (!usesFile && IsWord(tokens[i], "-file"))
+                else if (!positional && !usesFile && IsWord(tokens[i], "-file"))
                 {
                     usesFile = true;
                     while (i + 1 < tokens.Count && !tokens[i + 1].IsOption)
@@ -110,10 +116,7 @@ namespace Doomer.Services
 
             var usesOptions = iwad is not null;
 
-            // DSDA Doom also takes them as <iwad> <wad> [<file>...]. So could a source port with an unknown name, but then
-            // only a full path to it and to a WAD tell it from any other program.
-            if (iwad is null && !usesFile && files.Count > 1 && (IsDSDADoom(tokens[exe].Value) ||
-                (!IsSourcePort(tokens[exe]) && Path.IsPathRooted(tokens[exe].Value) && HasExtension(files[0], ".wad", ".iwad"))))
+            if (positional)
             {
                 iwad = files[0];
                 files.RemoveAt(0);

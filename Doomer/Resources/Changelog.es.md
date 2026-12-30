@@ -2,6 +2,11 @@
 
 Se muestra en Ayuda > Acerca de Doomer. Es la traducción de Changelog.md: los dos tienen las mismas versiones, de la más nueva a la más vieja.
 
+## 1.23.1 - 2026-12-30
+- La lista carga mucho más rápido cuando los íconos son imágenes grandes: Doomer los guarda reducidos en lugar de leerlos enteros cada vez.
+- Editar un batch de DSDA Doom con -file en los argumentos ya no abre un formulario vacío.
+- Una URL de Doom Wiki que contiene "%~" ya no impide que arranque el juego.
+
 ## 1.23.0 - 2026-12-30
 - Doomer se abre con el tamaño y la posición que tenía la ventana al cerrarla.
 - Biblioteca > Jugar uno al azar (Ctrl+R) elige uno de los WADs de la lista, según la búsqueda y los filtros.

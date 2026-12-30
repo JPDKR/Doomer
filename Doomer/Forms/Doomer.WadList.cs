@@ -66,12 +66,13 @@ namespace Doomer.Forms
                 return [];
 
             var entries = new List<WadEntry>();
+            var thumbnails = new ThumbnailCache(AppConfiguration.ThumbnailsPath);
             try
             {
                 foreach (var file in Directory.GetFiles(batches.Path, $"*{batches.Extension}"))
                 {
                     token.ThrowIfCancellationRequested();
-                    var icon = LoadIcon(BatchFileService.GetImagePath(file, images), iconSize);
+                    var icon = LoadIcon(BatchFileService.GetImagePath(file, images), iconSize, thumbnails);
                     entries.Add(new WadEntry(file, Path.GetFileNameWithoutExtension(file),
                         icon, icon is null ? null : DominantColorService.Find(icon), ReadWikiUrl(file) is not null));
                 }
@@ -83,18 +84,18 @@ namespace Doomer.Forms
                 throw;
             }
 
+            thumbnails.RemoveUnused();
             return entries;
         }
 
-        private static Bitmap? LoadIcon(string? iconPath, Size size)
+        private static Bitmap? LoadIcon(string? iconPath, Size size, ThumbnailCache thumbnails)
         {
             if (iconPath is null || !File.Exists(iconPath))
                 return null;
 
             try
             {
-                using var img = ImageFileService.Load(iconPath);
-                return ImageFileService.ResizeToFit(img, size);
+                return thumbnails.Load(iconPath, size);
             }
             catch
             {

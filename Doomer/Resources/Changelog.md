@@ -2,6 +2,11 @@
 
 Shown in Help > About Doomer. Changelog.es.md is its translation: both list the same versions, newest first.
 
+## 1.23.1 - 2026-12-30
+- The list loads much faster when the icons are large images: Doomer keeps them scaled down instead of reading them whole every time.
+- Editing a DSDA Doom batch with -file in its arguments no longer opens an empty form.
+- A Doom Wiki URL with "%~" in it no longer keeps the game from starting.
+
 ## 1.23.0 - 2026-12-30
 - Doomer opens with the size and position its window had when it was closed.
 - Library > Play a random one (Ctrl+R) picks one of the WADs listed, following the search and the filters.

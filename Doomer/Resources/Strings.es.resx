@@ -121,6 +121,30 @@ W	Abrir su página de la wiki</value>
   <data name="UpdateWaiting" xml:space="preserve">
     <value>Doomer {0} se va a instalar cuando se cierre el juego o la ventana que está abierta.</value>
   </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Buscando actualizaciones...</value>
+  </data>
+  <data name="UpdateCheckTitle" xml:space="preserve">
+    <value>Buscar actualizaciones</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>Tienes la última versión de Doomer ({0}).</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>No se pudo conectar con GitHub para buscar actualizaciones. Revisa tu conexión e inténtalo de nuevo.</value>
+  </data>
+  <data name="UpdateShowChanges" xml:space="preserve">
+    <value>Ver las novedades</value>
+  </data>
+  <data name="UpdateHideChanges" xml:space="preserve">
+    <value>Ocultar las novedades</value>
+  </data>
+  <data name="UpdateMoreChanges" xml:space="preserve">
+    <value>...y {0} más</value>
+  </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Descargando Doomer {0}...</value>
   </data>

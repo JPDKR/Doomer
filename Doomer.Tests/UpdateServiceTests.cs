@@ -1,4 +1,5 @@
 using Doomer.Services;
+using System.Security.Cryptography;
 using System.Text.Json;
 
 namespace Doomer.Tests
@@ -46,6 +47,7 @@ namespace Doomer.Tests
             Assert.Equal("DoomerSetup-1.1.0.exe", update.InstallerName);
             Assert.Equal("https://example.com/DoomerSetup-1.1.0.exe", update.InstallerUrl);
             Assert.Equal(Sha, update.Sha256);
+            Assert.Equal("v1.1.0", update.Tag);
         }
 
         [Fact]
@@ -146,6 +148,68 @@ namespace Doomer.Tests
             var update = new UpdateInfo(new Version(9, 0, 0), "https://example.invalid/DoomerSetup-9.0.0.exe", "DoomerSetup-9.0.0.exe", null);
 
             await Assert.ThrowsAsync<InvalidDataException>(() => UpdateService.DownloadInstallerAsync(update));
+        }
+
+        // Reports right away, unlike Progress, which does it on another thread.
+        private sealed class ProgressList : List<int>, IProgress<int>
+        {
+            public void Report(int value) => Add(value);
+        }
+
+        [Theory]
+        [InlineData(true)]
+        [InlineData(false)]
+        public async Task DownloadInstallerAsync_ReportsThePercentage_WhenTheSizeIsKnown(bool sendLength)
+        {
+            var content = new byte[1_000_000];
+            new Random(1).NextBytes(content);
+            using var server = new LocalServer(response =>
+            {
+                if (sendLength)
+                    response.ContentLength64 = content.Length;
+                else
+                    response.SendChunked = true;
+
+                response.OutputStream.Write(content);
+                response.Close();
+            });
+            var update = new UpdateInfo(new Version(9, 0, 0), server.Url, "DoomerSetup-9.0.0.exe",
+                Convert.ToHexStringLower(SHA256.HashData(content)));
+            var progress = new ProgressList();
+
+            var path = await UpdateService.DownloadInstallerAsync(update, progress);
+
+            try
+            {
+                Assert.Equal(content, File.ReadAllBytes(path));
+
+                if (sendLength)
+                {
+                    Assert.Equal(100, progress[^1]);
+                    Assert.Equal(progress.Distinct().Order(), progress);
+                }
+                else
+                {
+                    Assert.Empty(progress);
+                }
+            }
+            finally
+            {
+                Directory.Delete(Path.GetDirectoryName(path)!, recursive: true);
+            }
+        }
+
+        [Fact]
+        public async Task DownloadInstallerAsync_Fails_WhenTheServerDoesntHaveIt()
+        {
+            using var server = new LocalServer(response =>
+            {
+                response.StatusCode = 404;
+                response.Close();
+            });
+            var update = new UpdateInfo(new Version(9, 0, 0), server.Url, "DoomerSetup-9.0.0.exe", Sha);
+
+            await Assert.ThrowsAsync<HttpRequestException>(() => UpdateService.DownloadInstallerAsync(update));
         }
 
         [Theory]

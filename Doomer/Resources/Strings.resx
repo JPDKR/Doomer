@@ -121,6 +121,30 @@ Update now?</value>
   <data name="UpdateWaiting" xml:space="preserve">
     <value>Doomer {0} will be installed once the open game or window is closed.</value>
   </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates...</value>
+  </data>
+  <data name="UpdateCheckTitle" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="UpdateNone" xml:space="preserve">
+    <value>You have the latest version of Doomer ({0}).</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>GitHub couldn't be reached to check for updates. Check your connection and try again.</value>
+  </data>
+  <data name="UpdateShowChanges" xml:space="preserve">
+    <value>See what's new</value>
+  </data>
+  <data name="UpdateHideChanges" xml:space="preserve">
+    <value>Hide what's new</value>
+  </data>
+  <data name="UpdateMoreChanges" xml:space="preserve">
+    <value>...and {0} more</value>
+  </data>
   <data name="UpdateDownloading" xml:space="preserve">
     <value>Downloading Doomer {0}...</value>
   </data>
